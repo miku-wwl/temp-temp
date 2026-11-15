@@ -1,0 +1,6 @@
+restore_prep_at=2026-11-15T05:11:39.5580766+13:00
+source_backup=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\base-backup
+restore_directory=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\base-restore-data
+copy_duration_seconds=2.186
+overrides=listen_addresses=127.0.0.1;port=55441;archive_mode=off;archive_command=empty
+restore_port_free_before_start=true

@@ -1,0 +1,21 @@
+                      ?column?                       
+-----------------------------------------------------
+ simulator_observed_at=2026-11-15 05:20:44.134966+13
+(1 row)
+
+             operation_id             |              payment_id              | external_status |                          intent_digest                           | amount_minor | inquiry_count |   simulator_reference    
+--------------------------------------+--------------------------------------+-----------------+------------------------------------------------------------------+--------------+---------------+--------------------------
+ c28b7080-d808-471c-a2aa-d35cb66eadcc | c28b7080-d808-471c-a2aa-d35cb66eadcc | SETTLED         | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4 |          500 |             1 | SIM-C28B7080D808471CA2AA
+(1 row)
+
+             callback_id              | sequence_no | external_status | delivery_status | attempt_count |          created_at           
+--------------------------------------+-------------+-----------------+-----------------+---------------+-------------------------------
+ a1154eb0-00ea-493a-a228-72a683482a9e |           1 | PENDING         | PENDING         |             0 | 2026-11-15 04:49:39.672084+13
+ c756c41b-0b8f-4226-9ba5-36372d0c3676 |           2 | SETTLED         | PENDING         |             0 | 2026-11-15 05:20:02.613891+13
+(2 rows)
+
+           item           | delivery_status | count 
+--------------------------+-----------------+-------
+ callback_delivery_counts | PENDING         |     2
+(1 row)
+

@@ -1,0 +1,10 @@
+StartedAt=2026-11-15T04:35:16.6582996+13:00
+SourceCommit=5e76d6f52e3947d3586d28b9c2fc17e674ef5a84
+BankPort=55439
+BankPid=64952
+BankPgCtlPid=58236
+SimulatorPort=55440
+SimulatorPid=61216
+SimulatorPgCtlPid=32116
+RunDirectory=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery
+Both postmasters reported accepting connections.

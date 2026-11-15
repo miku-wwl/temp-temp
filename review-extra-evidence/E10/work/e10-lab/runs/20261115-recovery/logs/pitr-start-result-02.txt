@@ -1,0 +1,7 @@
+start_requested=2026-11-15T05:27:28.5813435+13:00
+pg_ctl_pid=62184;pg_ctl_exited=True
+ready_at=2026-11-15T05:27:33.3713927+13:00
+postgres_ready=True;port=55442
+promoted_at=2026-11-15T05:27:37.2566678+13:00
+recovery_complete=True;pg_is_in_recovery=f
+server_log=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\logs\postgres-pitr-recovery-02.log

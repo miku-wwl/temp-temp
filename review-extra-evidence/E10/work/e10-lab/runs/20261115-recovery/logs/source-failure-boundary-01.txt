@@ -1,0 +1,13 @@
+failure_boundary=2026-11-15T05:18:30.8479669+13:00
+source_database_pid=64952
+source_port=55439
+source_pgctl_exit=0
+source_stop_output=waiting for server to shut down..... done
+server stopped
+source_port_accepting=False
+source_process_remaining=False
+bank_app_absent=true
+simulator_db=127.0.0.1:55440
+simulator_app=127.0.0.1:18097
+simulator_services_retained=True
+stop_verified=True

@@ -1,0 +1,16 @@
+{
+  "adminEmail": "REDACTED_FOR_REVIEW",
+  "makerEmail": "REDACTED_FOR_REVIEW",
+  "approverEmail": "REDACTED_FOR_REVIEW",
+  "operatorEmail": "REDACTED_FOR_REVIEW",
+  "password": "REDACTED_FOR_REVIEW",
+  "organizationId": "f6c00356-cf90-4a1f-97a5-c15f36514658",
+  "accountId": "130bcc1d-3707-4f5f-98dd-e73ea3a58daa",
+  "unknownPaymentId": "ff77d074-7d29-4fa1-877e-87cb1dc84abf",
+  "pendingPaymentId": "16ddea5c-fd33-466a-bc6f-f1a32d9a5558",
+  "pendingOperationId": "16ddea5c-fd33-466a-bc6f-f1a32d9a5558",
+  "unknownStatus": "UNKNOWN",
+  "inquiryStatus": "SETTLED",
+  "settledStatus": "COMPLETED",
+  "pendingStatus": "PENDING"
+}

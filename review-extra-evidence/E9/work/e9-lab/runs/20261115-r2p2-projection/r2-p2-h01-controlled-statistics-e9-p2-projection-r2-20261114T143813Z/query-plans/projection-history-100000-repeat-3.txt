@@ -1,0 +1,13 @@
+SQL:
+SELECT balance_minor FROM account_balance_projection WHERE ledger_account_id = ?
+PARAMETERS (synthetic): dbd70969-91ee-4cbd-9f09-80eb9b8496ba
+
+PLAN:
+Seq Scan on account_balance_projection  (cost=0.00..1.32 rows=1 width=8) (actual time=0.015..0.016 rows=1.00 loops=1)
+  Filter: (ledger_account_id = 'dbd70969-91ee-4cbd-9f09-80eb9b8496ba'::uuid)
+  Rows Removed by Filter: 25
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=16 read=1 dirtied=1
+Planning Time: 0.311 ms
+Execution Time: 0.028 ms

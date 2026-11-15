@@ -1,0 +1,145 @@
+{
+    "exceptions": [
+        {
+            "id": "413fd982-e015-42ba-907c-c0f5fb54cf4c",
+            "status": "RESOLVED",
+            "category": "LEDGER_PROJECTION_MISMATCH",
+            "severity": "HIGH",
+            "assignedTo": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "resolution": "Projection rebuilt from the authoritative posting sum; ledger history was not changed.",
+            "resolvedBy": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "operationId": null,
+            "expectedFacts": {
+                "resourceId": "11bcfef2-9f7b-49d9-8df8-068ab77f313b",
+                "ledgerMinor": 99000,
+                "resourceType": "ACCOUNT",
+                "ledgerAccountId": "487e84a6-db2a-4385-905c-a33f8690c066",
+                "recommendedAction": "Rebuild the account projection from immutable postings; keep journal entries untouched."
+            },
+            "observedFacts": {
+                "projectionMinor": 99001,
+                "projectionPresent": true
+            },
+            "organizationId": "537bcafb-5bd5-43e1-9945-5c32e853d92c"
+        }
+    ],
+    "auditEvents": [
+        {
+            "action": "RECONCILIATION_RUN_COMPLETED",
+            "actorId": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "details": {
+                "runId": "8872e3aa-487d-4607-afd1-263fd2f071d5",
+                "findings": [
+                ],
+                "findingCount": 0,
+                "findingCounts": {
+                },
+                "checkedDomains": [
+                    "LEDGER_PROJECTION",
+                    "TRANSFER_JOURNAL_RECEIPT",
+                    "PAYROLL_RESULTS_AND_TERMINAL_STATES",
+                    "CORPORATE_PAYMENT_JOURNALS",
+                    "DURABLE_EVENT_COVERAGE",
+                    "ORGANIZATION_OWNERSHIP"
+                ],
+                "skippedDomains": [
+                    "CLEARING_SIMULATOR_NOT_CONFIGURED"
+                ]
+            },
+            "resourceId": "8872e3aa-487d-4607-afd1-263fd2f071d5"
+        },
+        {
+            "action": "RECONCILIATION_RUN_COMPLETED",
+            "actorId": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "details": {
+                "runId": "0124f904-7d0b-4dc0-b649-192c939a7e29",
+                "findings": [
+                    {
+                        "category": "LEDGER_PROJECTION_MISMATCH",
+                        "severity": "HIGH",
+                        "resourceId": "11bcfef2-9f7b-49d9-8df8-068ab77f313b",
+                        "exceptionId": "413fd982-e015-42ba-907c-c0f5fb54cf4c",
+                        "resourceType": "ACCOUNT",
+                        "expectedFacts": {
+                            "resourceId": "11bcfef2-9f7b-49d9-8df8-068ab77f313b",
+                            "ledgerMinor": 99000,
+                            "resourceType": "ACCOUNT",
+                            "ledgerAccountId": "487e84a6-db2a-4385-905c-a33f8690c066",
+                            "recommendedAction": "Rebuild the account projection from immutable postings; keep journal entries untouched."
+                        },
+                        "observedFacts": {
+                            "projectionMinor": 99001,
+                            "projectionPresent": true
+                        }
+                    }
+                ],
+                "findingCount": 1,
+                "findingCounts": {
+                    "LEDGER_PROJECTION_MISMATCH": 1
+                },
+                "checkedDomains": [
+                    "LEDGER_PROJECTION",
+                    "TRANSFER_JOURNAL_RECEIPT",
+                    "PAYROLL_RESULTS_AND_TERMINAL_STATES",
+                    "CORPORATE_PAYMENT_JOURNALS",
+                    "DURABLE_EVENT_COVERAGE",
+                    "ORGANIZATION_OWNERSHIP"
+                ],
+                "skippedDomains": [
+                    "CLEARING_SIMULATOR_NOT_CONFIGURED"
+                ]
+            },
+            "resourceId": "0124f904-7d0b-4dc0-b649-192c939a7e29"
+        },
+        {
+            "action": "RECONCILIATION_EXCEPTION_ASSIGNED",
+            "actorId": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "details": {
+                "assignedToCustomerId": "5ac34871-7701-42b9-b475-41cd885af1fd"
+            },
+            "resourceId": "413fd982-e015-42ba-907c-c0f5fb54cf4c"
+        },
+        {
+            "action": "RECONCILIATION_RUN_COMPLETED",
+            "actorId": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "details": {
+                "runId": "51197dae-8e4b-4bf9-878e-a6342bad2d10",
+                "findings": [
+                ],
+                "findingCount": 0,
+                "findingCounts": {
+                },
+                "checkedDomains": [
+                    "LEDGER_PROJECTION",
+                    "TRANSFER_JOURNAL_RECEIPT",
+                    "PAYROLL_RESULTS_AND_TERMINAL_STATES",
+                    "CORPORATE_PAYMENT_JOURNALS",
+                    "DURABLE_EVENT_COVERAGE",
+                    "ORGANIZATION_OWNERSHIP"
+                ],
+                "skippedDomains": [
+                    "CLEARING_SIMULATOR_NOT_CONFIGURED"
+                ]
+            },
+            "resourceId": "51197dae-8e4b-4bf9-878e-a6342bad2d10"
+        },
+        {
+            "action": "RECONCILIATION_EXCEPTION_RESOLVED",
+            "actorId": "5ac34871-7701-42b9-b475-41cd885af1fd",
+            "details": {
+                "resolution": "Projection rebuilt from the authoritative posting sum; ledger history was not changed.",
+                "correctionJournalEntryId": "NONE"
+            },
+            "resourceId": "413fd982-e015-42ba-907c-c0f5fb54cf4c"
+        }
+    ],
+    "organizations": [
+        {
+            "id": "537bcafb-5bd5-43e1-9945-5c32e853d92c",
+            "displayName": "REDACTED_FOR_REVIEW"
+        }
+    ],
+    "databaseIdentity": "ledgercore_e7_close_20261115:127.0.0.1:55438:ledgercore_e7",
+    "successfulMigrationCount": 9,
+    "accountLedgerVsProjectionMismatchCount": 0
+}

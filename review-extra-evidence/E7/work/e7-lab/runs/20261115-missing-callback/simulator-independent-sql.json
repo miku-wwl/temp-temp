@@ -1,0 +1,25 @@
+{
+    "operation": {
+        "currency": "NZD",
+        "paymentId": "ca3f73da-60d0-4981-a5a0-4c3cd4cdf061",
+        "amountMinor": 1000,
+        "operationId": "ca3f73da-60d0-4981-a5a0-4c3cd4cdf061",
+        "inquiryCount": 1,
+        "intentDigest": "a59ea647548fcd2ea5f9ab3a4ce80dec820003614b9e6c73b1d087f9a350c5a5",
+        "externalStatus": "SETTLED",
+        "simulatorReference": "SIM-CA3F73DA60D04981A5A0"
+    },
+    "callbackOutbox": [
+        {
+            "createdAt": "2026-11-15T00:26:06.678751+13:00",
+            "lastError": null,
+            "callbackId": "954ae87f-0ab1-413d-9fc5-4c40e310f888",
+            "sequenceNo": 1,
+            "operationId": "ca3f73da-60d0-4981-a5a0-4c3cd4cdf061",
+            "attemptCount": 0,
+            "deliveryStatus": "PENDING",
+            "externalStatus": "SETTLED"
+        }
+    ],
+    "databaseIdentity": "ledgercore_e7_sim_gap_20261115:127.0.0.1/32:55438:ledgercore_e7s2"
+}

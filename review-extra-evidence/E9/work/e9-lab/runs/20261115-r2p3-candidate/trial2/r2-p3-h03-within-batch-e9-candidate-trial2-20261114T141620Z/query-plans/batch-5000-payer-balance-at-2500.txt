@@ -1,0 +1,27 @@
+SQL:
+SELECT COALESCE(sum(CASE WHEN p.side = la.normal_side
+        THEN p.amount_minor ELSE -p.amount_minor END), 0)
+FROM ledger_accounts la LEFT JOIN postings p ON p.ledger_account_id = la.id
+WHERE la.id = ? GROUP BY la.id, la.normal_side
+
+PARAMETERS (synthetic): 40353049-4e52-4821-8212-79f4a80be68e
+
+PLAN:
+GroupAggregate  (cost=95.61..400.35 rows=1 width=54) (actual time=1.560..1.562 rows=1.00 loops=1)
+  Buffers: shared hit=86
+  ->  Nested Loop Left Join  (cost=95.61..381.91 rows=2457 width=36) (actual time=0.243..1.099 rows=2502.00 loops=1)
+        Buffers: shared hit=86
+        ->  Index Scan using uq_ledger_accounts_id_currency on ledger_accounts la  (cost=0.28..8.30 rows=1 width=22) (actual time=0.021..0.023 rows=1.00 loops=1)
+              Index Cond: (id = '40353049-4e52-4821-8212-79f4a80be68e'::uuid)
+              Index Searches: 1
+              Buffers: shared hit=3
+        ->  Bitmap Heap Scan on postings p  (cost=95.33..349.04 rows=2457 width=30) (actual time=0.218..0.609 rows=2502.00 loops=1)
+              Recheck Cond: (ledger_account_id = '40353049-4e52-4821-8212-79f4a80be68e'::uuid)
+              Heap Blocks: exact=63
+              Buffers: shared hit=83
+              ->  Bitmap Index Scan on ix_postings_ledger_account  (cost=0.00..94.71 rows=2457 width=0) (actual time=0.195..0.195 rows=2502.00 loops=1)
+                    Index Cond: (ledger_account_id = '40353049-4e52-4821-8212-79f4a80be68e'::uuid)
+                    Index Searches: 1
+                    Buffers: shared hit=20
+Planning Time: 0.263 ms
+Execution Time: 1.609 ms

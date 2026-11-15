@@ -1,0 +1,33 @@
+{
+  "health": "UP",
+  "healthProbeStart": "2026-11-15T05:29:40.5425711+13:00",
+  "healthProbeSuccess": "2026-11-15T05:29:40.8563484+13:00",
+  "failureBoundary": "2026-11-15T05:18:30.8479669+13:00",
+  "rtoSeconds": 670.008,
+  "rto": "00:11:10",
+  "processId": 67964,
+  "listenerAddress": "127.0.0.1",
+  "port": 18096,
+  "loopbackOnly": true,
+  "authenticatedCustomerId": "8fba17c9-4d58-4433-b5bd-8cd4455df15a",
+  "organizationRoles": [
+    "PAYMENT_MAKER"
+  ],
+  "corporateAccounts": [
+    {
+      "id": "f50cec75-3ad5-4f72-bb50-14638da29411",
+      "balance": "995.00",
+      "status": "OPEN"
+    }
+  ],
+  "payment": {
+    "id": "c28b7080-d808-471c-a2aa-d35cb66eadcc",
+    "operationId": "c28b7080-d808-471c-a2aa-d35cb66eadcc",
+    "status": "PENDING_CLEARING",
+    "externalStatus": null,
+    "amount": "5.00",
+    "intentDigest": "609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4",
+    "approvedDigest": "609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4"
+  },
+  "appLogStart": "2026-11-15T05:28:47.9188694+13:00"
+}

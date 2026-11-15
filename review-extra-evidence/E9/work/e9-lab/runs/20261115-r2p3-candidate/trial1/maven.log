@@ -1,0 +1,93 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24480 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --------------------< nz.ac.ledgercore:ledgercore >---------------------
+[INFO] Building LedgerCore 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] Loaded 24480 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ledgercore ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 10 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ ledgercore ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ledgercore ---
+[INFO] skip non existing resourceDirectory D:\workshop\nov\ledgercore\backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ ledgercore ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ledgercore ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness
+03:12:42.196 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness]: Round2PerformanceFollowUpHarness does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+03:12:42.430 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration nz.ac.ledgercore.LedgerCoreApplication for test class nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness
+03:12:42.536 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness]: Round2PerformanceFollowUpHarness does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+03:12:42.539 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration nz.ac.ledgercore.LedgerCoreApplication for test class nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness
+{"@timestamp":"2026-11-15T03:12:43.0676862+13:00","@version":"1","message":"Starting Round2PerformanceFollowUpHarness using Java 21.0.13 with PID 66368 (started by weila in D:\\workshop\\nov\\ledgercore\\backend)","logger_name":"nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:43.0816561+13:00","@version":"1","message":"The following 1 profile is active: \"test\"","logger_name":"nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:45.0310812+13:00","@version":"1","message":"Bootstrapping Spring Data JPA repositories in DEFAULT mode.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:45.1174664+13:00","@version":"1","message":"Finished Spring Data repository scanning in 73 ms. Found 1 JPA repository interface.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:46.6716296+13:00","@version":"1","message":"HikariPool-1 - Starting...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:46.9121893+13:00","@version":"1","message":"HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@38cf4497","logger_name":"com.zaxxer.hikari.pool.HikariPool","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:46.9141878+13:00","@version":"1","message":"HikariPool-1 - Start completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:46.9628932+13:00","@version":"1","message":"Database: jdbc:postgresql://127.0.0.1:55438/ledgercore_r2_perf_e9cand_r2p3_20261115 (PostgreSQL 18.7)","logger_name":"org.flywaydb.core.FlywayExecutor","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.0253569+13:00","@version":"1","message":"Schema history table \"public\".\"flyway_schema_history\" does not exist yet","logger_name":"org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.0313583+13:00","@version":"1","message":"Successfully validated 10 migrations (execution time 00:00.029s)","logger_name":"org.flywaydb.core.internal.command.DbValidate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.0501088+13:00","@version":"1","message":"Creating Schema History table \"public\".\"flyway_schema_history\" ...","logger_name":"org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.109255+13:00","@version":"1","message":"Current version of schema \"public\": << Empty Schema >>","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.1322952+13:00","@version":"1","message":"Migrating schema \"public\" to version \"1 - create customer and account tables\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.1949047+13:00","@version":"1","message":"Migrating schema \"public\" to version \"2 - create ledger tables\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.2538486+13:00","@version":"1","message":"Migrating schema \"public\" to version \"3 - create transfers and idempotency\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.3013571+13:00","@version":"1","message":"Migrating schema \"public\" to version \"4 - enforce idempotency receipt lifecycle\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.3290158+13:00","@version":"1","message":"Migrating schema \"public\" to version \"5 - add organizations and corporate account ownership\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.3706519+13:00","@version":"1","message":"Migrating schema \"public\" to version \"6 - add durable payroll batches and items\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.4244976+13:00","@version":"1","message":"Migrating schema \"public\" to version \"7 - harden payroll intent and result integrity\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.4887913+13:00","@version":"1","message":"Migrating schema \"public\" to version \"8 - add policy b payments and durable events\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.6063502+13:00","@version":"1","message":"Migrating schema \"public\" to version \"9 - harden clearing callback lifecycle\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.6169796+13:00","@version":"1","message":"Migrating schema \"public\" to version \"10 - index pending payroll results by batch\"","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.6373631+13:00","@version":"1","message":"Successfully applied 10 migrations to schema \"public\", now at version v10 (execution time 00:00.326s)","logger_name":"org.flywaydb.core.internal.command.DbMigrate","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.8324517+13:00","@version":"1","message":"HHH008540: Processing PersistenceUnitInfo [name: default]","logger_name":"org.hibernate.orm.jpa","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:47.9875242+13:00","@version":"1","message":"HHH000001: Hibernate ORM core version 7.2.25.Final","logger_name":"org.hibernate.orm.core","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:48.6677707+13:00","@version":"1","message":"No LoadTimeWeaver setup: ignoring JPA class transformer","logger_name":"org.springframework.orm.jpa.persistenceunit.SpringPersistenceUnitInfo","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:48.8155181+13:00","@version":"1","message":"HHH10001005: Database info:\n\tDatabase JDBC URL [jdbc:postgresql://127.0.0.1:55438/ledgercore_r2_perf_e9cand_r2p3_20261115]\n\tDatabase driver: PostgreSQL JDBC Driver\n\tDatabase dialect: PostgreSQLDialect\n\tDatabase version: 18.7\n\tDefault catalog/schema: ledgercore_r2_perf_e9cand_r2p3_20261115/public\n\tAutocommit mode: undefined/unknown\n\tIsolation level: READ_COMMITTED [default READ_COMMITTED]\n\tJDBC fetch size: none\n\tPool: DataSourceConnectionProvider\n\tMinimum pool size: undefined/unknown\n\tMaximum pool size: undefined/unknown","logger_name":"org.hibernate.orm.connections.pooling","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:49.8719447+13:00","@version":"1","message":"HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)","logger_name":"org.hibernate.orm.core","thread_name":"main","level":"INFO","level_value":20000}
+{"@timestamp":"2026-11-15T03:12:49.9309056+13:00","@version":"1","message":"Initialized JPA EntityManagerFactory for persistence unit 'default'","logger_name":"org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:50.0583776+13:00","@version":"1","message":"Hibernate is in classpath; If applicable, HQL parser will be used.","logger_name":"org.springframework.data.jpa.repository.query.QueryEnhancerFactories","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:51.6363222+13:00","@version":"1","message":"Global AuthenticationManager configured with UserDetailsService bean with name customerDetailsService","logger_name":"org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:53.7984593+13:00","@version":"1","message":"Exposing 4 endpoints beneath base path '/actuator'","logger_name":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:53.8977659+13:00","@version":"1","message":"Started Round2PerformanceFollowUpHarness in 11.261 seconds (process running for 13.088)","logger_name":"nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness","thread_name":"main","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"]}
+{"@timestamp":"2026-11-15T03:12:54.0117702+13:00","@version":"1","message":"SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'","logger_name":"org.springdoc.core.events.SpringDocAppInitializer","thread_name":"main","level":"WARN","level_value":30000}
+{"@timestamp":"2026-11-15T03:12:54.0127707+13:00","@version":"1","message":"SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'","logger_name":"org.springdoc.core.events.SpringDocAppInitializer","thread_name":"main","level":"WARN","level_value":30000}
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\workshop\nov\ledgercore\work\m2\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+R2_P3 batch-500 r1 items/s=30.55 p50=34.068ms first-decile=16.218ms last-decile=40.315ms
+R2_P3 batch-500 r2 items/s=21.77 p50=46.466ms first-decile=15.126ms last-decile=66.455ms
+R2_P3 batch-500 r3 items/s=49.22 p50=12.097ms first-decile=15.467ms last-decile=9.118ms
+R2_P3 batch-5000 r1 items/s=69.67 p50=13.888ms first-decile=8.450ms last-decile=18.719ms
+R2_P3_EVIDENCE=D:\workshop\nov\ledgercore\work\e9-lab\runs\20261115-r2p3-candidate\trial1\r2-p3-h03-within-batch-e9-candidate-trial1-20261114T141254Z
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 172.2 s -- in nz.ac.ledgercore.performance.Round2PerformanceFollowUpHarness
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:59 min
+[INFO] Finished at: 2026-11-15T03:15:34+13:00
+[INFO] ------------------------------------------------------------------------

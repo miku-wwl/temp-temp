@@ -1,0 +1,4 @@
+HTTP 404
+GET /api/organizations/f319528a-ac11-4c6f-a6ad-cffc4cc3775b/payments
+
+{"detail":"Organization was not found.","instance":"/api/organizations/f319528a-ac11-4c6f-a6ad-cffc4cc3775b/payments","status":404,"title":"Not Found","type":"about:blank","correlationId":"065f359c-e1f7-4c19-97da-abd1adca2d0a"}

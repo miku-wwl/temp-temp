@@ -1,0 +1,4 @@
+HTTP 403
+POST /api/payments/082c7525-8f19-456c-bc9e-719055c62c9e/approve
+
+{"detail":"This organization role is required for the requested action.","instance":"/api/payments/082c7525-8f19-456c-bc9e-719055c62c9e/approve","status":403,"title":"Forbidden","type":"about:blank","correlationId":"d6d34990-d3cf-4ae0-a303-6df3d5b5d229"}

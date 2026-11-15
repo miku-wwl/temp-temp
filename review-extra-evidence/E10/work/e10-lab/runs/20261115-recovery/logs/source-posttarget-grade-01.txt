@@ -1,0 +1,62 @@
+                    ?column?                     
+-------------------------------------------------
+ source_observed_at=2026-11-15 05:17:52.60405+13
+(1 row)
+
+     item      |                           value                            
+---------------+------------------------------------------------------------
+ restore_point | ledgercore_e10_before_late_payment_after_backup:0/2A0000C8
+(1 row)
+
+                  id                  | amount_minor |          created_at           
+--------------------------------------+--------------+-------------------------------
+ 93473c32-1c09-4c4a-8808-7e4e95f736b6 |          725 | 2026-11-15 04:51:38.575342+13
+ eb7c5bcd-58b8-48d7-ab23-a78f2a9a53ac |          311 | 2026-11-15 05:16:52.418097+13
+(2 rows)
+
+             transfer_id              | successful_receipts 
+--------------------------------------+---------------------
+ 93473c32-1c09-4c4a-8808-7e4e95f736b6 |                   1
+ eb7c5bcd-58b8-48d7-ab23-a78f2a9a53ac |                   1
+(2 rows)
+
+    ?column?     
+-----------------
+ journal_count=6
+(1 row)
+
+          ?column?          
+----------------------------
+ unbalanced_journal_count=0
+(1 row)
+
+        ?column?         
+-------------------------
+ projection_mismatches=0
+(1 row)
+
+                  id                  |             operation_id             |      status      | external_status | amount_minor |                          intent_digest                           |                         approved_digest                          |       approved_by_customer_id        |       booking_journal_entry_id       | settlement_journal_entry_id | reversal_journal_entry_id 
+--------------------------------------+--------------------------------------+------------------+-----------------+--------------+------------------------------------------------------------------+------------------------------------------------------------------+--------------------------------------+--------------------------------------+-----------------------------+---------------------------
+ c28b7080-d808-471c-a2aa-d35cb66eadcc | c28b7080-d808-471c-a2aa-d35cb66eadcc | PENDING_CLEARING |                 |          500 | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4 | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4 | 871841a3-e4b6-4764-8763-246ea4e72299 | ce99cd77-ef1e-4fc2-89c3-f575c4d107a2 |                             | 
+(1 row)
+
+             operation_id             | status |                          intent_digest                           
+--------------------------------------+--------+------------------------------------------------------------------
+ c28b7080-d808-471c-a2aa-d35cb66eadcc | SENT   | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4
+(1 row)
+
+       ?column?        
+-----------------------
+ callback_inbox_rows=0
+(1 row)
+
+  status   | count 
+-----------+-------
+ DELIVERED |     9
+(1 row)
+
+                          ?column?                          
+------------------------------------------------------------
+ posttarget_verification_time=2026-11-15 05:17:52.622037+13
+(1 row)
+

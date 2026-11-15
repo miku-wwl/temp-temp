@@ -1,0 +1,17 @@
+npm notice run frontend@0.0.0 build
+npm notice run tsc -b && vite build
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2355 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.45 kB │ gzip:   0.29 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/index-3OqfjVQU.css                              65.21 kB │ gzip:  14.08 kB
+dist/assets/index-Pug44_mf.js                              474.61 kB │ gzip: 147.99 kB
+
+✓ built in 618ms

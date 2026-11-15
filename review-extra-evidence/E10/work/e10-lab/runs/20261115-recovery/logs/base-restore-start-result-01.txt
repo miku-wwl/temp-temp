@@ -1,0 +1,5 @@
+start_requested=2026-11-15T05:11:41.8009146+13:00
+pg_ctl_pid=64732;pg_ctl_exited=True
+postgres_ready=True;port=55441
+server_log=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\logs\postgres-base-restore-01.log
+copy_duration_seconds=2.186

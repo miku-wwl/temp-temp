@@ -1,0 +1,31 @@
+{
+  "organizationId": "005618e3-1791-4a11-927a-ad012c939ee1",
+  "sourceAccountId": "eb1c8f15-3f9b-4024-a2e8-02869b13f75d",
+  "paymentId": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+  "operationId": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+  "paymentStatus": "COMPLETED",
+  "externalStatus": "SETTLED",
+  "reconciliation": {
+    "runId": "a3841be7-0d1d-4a6d-a111-92311e3cba04",
+    "organizationId": "005618e3-1791-4a11-927a-ad012c939ee1",
+    "completedAt": "2026-11-14T11:21:06.196266600Z",
+    "checkedDomains": [
+      "LEDGER_PROJECTION",
+      "TRANSFER_JOURNAL_RECEIPT",
+      "PAYROLL_RESULTS_AND_TERMINAL_STATES",
+      "CORPORATE_PAYMENT_JOURNALS",
+      "DURABLE_EVENT_COVERAGE",
+      "ORGANIZATION_OWNERSHIP",
+      "INDEPENDENT_CLEARING_SIMULATOR_INQUIRY"
+    ],
+    "skippedDomains": [],
+    "findingCount": 0,
+    "findingCounts": {},
+    "findings": []
+  },
+  "bankPort": 18095,
+  "simulatorPort": 18096,
+  "bankDatabase": "ledgercore_e7_bank2_20261115",
+  "simulatorDatabase": "ledgercore_e7_sim2_20261115",
+  "postgres": "127.0.0.1:55438"
+}

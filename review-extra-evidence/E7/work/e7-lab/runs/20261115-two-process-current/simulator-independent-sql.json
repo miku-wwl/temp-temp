@@ -1,0 +1,19 @@
+{
+    "callbacks": [
+        {
+            "status": "SETTLED",
+            "sequenceNo": 1,
+            "attemptCount": 1,
+            "deliveryStatus": "DELIVERED"
+        }
+    ],
+    "operation": {
+        "paymentId": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "operationId": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "inquiryCount": 1,
+        "intentDigest": "b47d1fef353ba687eb0dc9ad91e09ea935e9fd322d7c667a4cb78601f203ea33",
+        "externalStatus": "SETTLED",
+        "simulatorReference": "SIM-13A02DD622CA45239C16"
+    },
+    "databaseIdentity": "ledgercore_e7_sim2_20261115:127.0.0.1:55438:ledgercore_e7s2"
+}

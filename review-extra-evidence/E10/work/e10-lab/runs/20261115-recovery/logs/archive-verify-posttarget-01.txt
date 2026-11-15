@@ -1,0 +1,6 @@
+verified=2026-11-15T05:20:45.7524395+13:00
+segments=47;first=000000010000000000000001;last=00000001000000000000002F;gaps=0
+target_segment=00000001000000000000002D;present=True
+source_switched_segment=00000001000000000000002D;failed_count_remained=14
+inventory=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\logs\archive-inventory-posttarget.csv
+verdict=PASS

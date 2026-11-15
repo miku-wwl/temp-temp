@@ -1,0 +1,49 @@
+2026-11-15 04:20:24.512 NZDT [65236] LOG:  starting PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+2026-11-15 04:20:24.528 NZDT [65236] LOG:  listening on IPv4 address "127.0.0.1", port 55439
+2026-11-15 04:20:24.637 NZDT [39572] LOG:  database system was shut down at 2026-11-15 04:09:20 NZDT
+2026-11-15 04:20:24.650 NZDT [65236] LOG:  database system is ready to accept connections
+2026-11-15 04:25:24.635 NZDT [21300] LOG:  checkpoint starting: time
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000003' because it is being used by another process."
+2026-11-15 04:25:25.733 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:25.733 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000003" "000000010000000000000003" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000003' because it is being used by another process."
+2026-11-15 04:25:27.625 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:27.625 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000003" "000000010000000000000003" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+2026-11-15 04:25:28.230 NZDT [21300] LOG:  checkpoint complete: wrote 32 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=3.579 s, sync=0.006 s, total=3.596 s; sync files=7, longest=0.002 s, average=0.001 s; distance=212 kB, estimate=212 kB; lsn=0/4000060, redo lsn=0/3035110
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:30.903 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:30.903 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:32.850 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:32.850 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:34.791 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:34.791 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+2026-11-15 04:25:34.791 NZDT [29476] WARNING:  archiving write-ahead log file "000000010000000000000004" failed too many times, will try again later
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:35.741 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:35.741 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:37.743 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:37.743 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:25:39.717 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:25:39.717 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+2026-11-15 04:25:39.717 NZDT [29476] WARNING:  archiving write-ahead log file "000000010000000000000004" failed too many times, will try again later
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:26:40.577 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:26:40.577 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:26:42.530 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:26:42.530 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+Exception calling "OpenRead" with "1" argument(s): "The process cannot access the file 'D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data\pg_wal\000000010000000000000004' because it is being used by another process."
+2026-11-15 04:26:44.441 NZDT [29476] LOG:  archive command failed with exit code 1
+2026-11-15 04:26:44.441 NZDT [29476] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000004" "000000010000000000000004" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+2026-11-15 04:26:44.441 NZDT [29476] WARNING:  archiving write-ahead log file "000000010000000000000004" failed too many times, will try again later
+2026-11-15 04:27:00.420 NZDT [65236] LOG:  received fast shutdown request
+2026-11-15 04:27:00.423 NZDT [65236] LOG:  aborting any active transactions
+2026-11-15 04:27:00.432 NZDT [65236] LOG:  background worker "logical replication launcher" (PID 46804) exited with exit code 1
+2026-11-15 04:27:00.432 NZDT [21300] LOG:  shutting down
+2026-11-15 04:27:00.535 NZDT [21300] LOG:  checkpoint starting: shutdown immediate
+2026-11-15 04:27:00.593 NZDT [21300] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.001 s, sync=0.001 s, total=0.061 s; sync files=0, longest=0.000 s, average=0.000 s; distance=65323 kB, estimate=65323 kB; lsn=0/7000028, redo lsn=0/7000028
+2026-11-15 04:27:03.718 NZDT [65236] LOG:  database system is shut down

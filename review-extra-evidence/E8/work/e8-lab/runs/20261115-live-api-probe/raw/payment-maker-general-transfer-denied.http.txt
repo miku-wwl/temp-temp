@@ -1,0 +1,4 @@
+HTTP 409
+POST /api/transfers
+
+{"detail":"A corporate debit requires a separately approved payment intent or approved payroll item.","instance":"/api/transfers","status":409,"title":"Transfer could not be completed","type":"about:blank","correlationId":"2a6a6b11-973a-4fe1-88cf-5644bad800d7","code":"CORPORATE_APPROVAL_REQUIRED"}

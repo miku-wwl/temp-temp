@@ -1,0 +1,41 @@
+{
+  "runId": "d848f7a3-14f5-4261-a6cc-875422f2e0ef",
+  "caseName": "precommit-crash",
+  "startedAt": "2026-11-14T10:13:16.2867552Z",
+  "recoveryAttempted": true,
+  "replayedTransferId": "026f9217-6f90-4c11-a5f0-434db08cee24",
+  "replayStatus": "POSTED",
+  "replayAmount": "10.00",
+  "checkpointTransferId": "49185523-8571-4f1b-875b-fe65d205e311",
+  "sameTransferIdempotentReplay": false,
+  "transferIdentityRecoveryCheck": true,
+  "verdict": "PASS",
+  "finalIndependentPostgresState": {
+    "database": "ledgercore_e6_d848f7a314f54261",
+    "server_address": "127.0.0.1/32",
+    "server_port": 55437,
+    "transfer_count": 1,
+    "receipt_count": 1,
+    "successful_receipt_count": 1,
+    "outbox_count": 1,
+    "outbox_states": "DELIVERED:1",
+    "unbalanced_entry_count": 0,
+    "negative_projection_count": 0,
+    "projection_mismatch_count": 0,
+    "source_balance_minor": 99000,
+    "target_balance_minor": 101000
+  },
+  "checks": {
+    "expected_transfer_count": true,
+    "expected_receipt_count": true,
+    "successful_receipt": true,
+    "no_unbalanced_entries": true,
+    "no_negative_projection": true,
+    "projections_match_ledger": true,
+    "outbox_durable": true,
+    "outbox_expected_dispatch": true,
+    "source_balance_expected": true,
+    "target_balance_expected": true
+  },
+  "completedAt": "2026-11-14T10:13:45.4679686Z"
+}

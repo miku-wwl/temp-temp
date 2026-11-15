@@ -1,0 +1,38 @@
+    item     |             value             
+-------------+-------------------------------
+ observed_at | 2026-11-15 05:04:29.832827+13
+(1 row)
+
+  item  |                                  value                                  
+--------+-------------------------------------------------------------------------
+ server | PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+(1 row)
+
+     item      | value 
+---------------+-------
+ recovery_mode | false
+(1 row)
+
+       item        |                                     value                                      
+-------------------+--------------------------------------------------------------------------------
+ flyway_migrations | 1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true,11:true
+(1 row)
+
+      item       | value 
+-----------------+-------
+ journal_entries | 5
+(1 row)
+
+        item         | value 
+---------------------+-------
+ unbalanced_journals | 0
+(1 row)
+
+   item    | value 
+-----------+-------
+ transfers | 1
+(1 row)
+
+ERROR:  invalid input syntax for type uuid: ""+@{admin=; maker=; approver=; operator=; organizationId=818f7bc5-e01b-419d-8c85-39bb045dd78c; corporateAccountId=f50cec75-3ad5-4f72-bb50-14638da29411; personalSourceAccountId=54baf89c-15fa-4b57-affc-2d898a6e9005; personalTargetAccountId=4dd0fd1d-9af9-4841-ae2a-7801e7dbbd8d; paymentId=c28b7080-d808-471c-a2aa-d35cb66eadcc; clearingOperationId=c28b7080-d808-471c-a2aa-d35cb66eadcc; lateTransferId=93473c32-1c09-4c4a-8808-7e4e95f736b6; lateTransferKey=e10-pitr-late-transfer-20261115-01}.lateTransferId+""
+LINE 1: ...| ':' || created_at::text FROM transfers WHERE id='"+@{admin...
+                                                             ^

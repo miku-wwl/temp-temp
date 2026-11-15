@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "runId": "6aeb34c8-1a4d-4133-afb0-8de0a33e1f11",
+  "caseName": "postcommit-response-crash",
+  "createdAt": "2026-11-14T10:00:19.2969116Z",
+  "status": "RESTORED",
+  "injectionObserved": true,
+  "expectedFault": "TRANSFER_AFTER_COMMIT_BEFORE_RESPONSE",
+  "databaseName": "ledgercore_e6_6aeb34c81a4d4133",
+  "databaseRole": "e6_6aeb34c81a4d4133afb0",
+  "databasePassword": "REDACTED_FOR_REVIEW",
+  "appPid": 14500,
+  "stdoutLog": "D:\\workshop\\nov\\ledgercore\\work\\e6-lab\\runs\\6aeb34c8-1a4d-4133-afb0-8de0a33e1f11\\app-20261114T100123688Z.stdout.log",
+  "stderrLog": "D:\\workshop\\nov\\ledgercore\\work\\e6-lab\\runs\\6aeb34c8-1a4d-4133-afb0-8de0a33e1f11\\app-20261114T100123690Z.stderr.log",
+  "customerId": "05e41529-fb4f-49fd-9164-9040926c27c6",
+  "email": "REDACTED_FOR_REVIEW",
+  "customerPassword": "REDACTED_FOR_REVIEW",
+  "sourceAccountId": "46ac18a1-9b78-4a78-a91d-0c80cdbeb85f",
+  "targetAccountId": "7517fae4-ae89-410f-8ae4-14b88b65d1ed",
+  "idempotencyKey": "e6-transfer-6aeb34c81a4d4133afb08de0a33e1f11",
+  "amountMinor": 1000,
+  "initialBalanceMinor": 100000,
+  "cookieHeader": "REDACTED_FOR_REVIEW",
+  "csrfToken": "REDACTED_FOR_REVIEW",
+  "checkpoint": {
+    "runId": "6aeb34c8-1a4d-4133-afb0-8de0a33e1f11",
+    "caseName": "postcommit-response-crash",
+    "faultPoint": "TRANSFER_AFTER_COMMIT_BEFORE_RESPONSE",
+    "processId": 67864,
+    "reachedAt": "2026-11-14T10:00:49.037113200Z",
+    "facts": {
+      "idempotencyKey": "e6-transfer-6aeb34c81a4d4133afb08de0a33e1f11",
+      "transferId": "ec863472-2137-4760-9e52-b3cdd9a2c735"
+    }
+  },
+  "updatedAt": "2026-11-14T10:01:47.4764972Z",
+  "initialVerdict": "PASS"
+}

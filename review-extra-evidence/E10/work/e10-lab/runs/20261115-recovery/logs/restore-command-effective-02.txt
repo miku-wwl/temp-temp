@@ -1,0 +1,5 @@
+verified_at=2026-11-15T05:25:56.2107486+13:00
+config_line=restore_command = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\\workshop\\nov\\ledgercore\\work\\e10-lab\\runs\\20261115-recovery\\restore-wal.ps1" "D:\\workshop\\nov\\ledgercore\\work\\e10-lab\\runs\\20261115-recovery\\bank-wal\%f" "%p"'
+effective_value=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\restore-wal.ps1" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal%f" "%p"
+expected_archive_pattern=D:\\workshop\\nov\\ledgercore\\work\\e10-lab\\runs\\20261115-recovery\\bank-wal\%f
+no_source_or_destination_data_changed=true

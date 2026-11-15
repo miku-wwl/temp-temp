@@ -1,0 +1,10 @@
+E10 archive attempt 02
+Source commit=27013b56397636202924a386d31c3c4c957cf03f; exact CI 43609192245 passed before restart.
+CapturedAt=2026-11-15T04:25 NZDT; bank 127.0.0.1:55439; simulator DB 127.0.0.1:55440.
+Bank pg_stat_archiver: archived_count=2; failed_count=5; last_archived_wal=000000010000000000000002; last_failed_wal=000000010000000000000003.
+pg_switch_wal returned 0/5000078; 2-second observation left counters unchanged.
+Archive directory had WAL segments 1, 2, 3 (16 MiB each). WAL3 SHA matched its current pg_wal source; archive_status showed 000000010000000000000003.done. Counter/last-archived mismatch means no complete chain accepted.
+postgres-bank-restart-01.log shows repeated IOException sharing violations in Get-Sha256Hex using File.OpenRead for source WAL3 and WAL4.
+Both clusters were stopped cleanly with pg_ctl -m fast; bank PID 65236 and simulator PID 40208; ports verified free.
+No backup, restore, PITR, RPO, or RTO measurement was started.
+Raw SQL: logs/archive-verify-02.txt; inventory: logs/archive-inventory-02.txt; done files: logs/archive-done-02.txt; server log: logs/postgres-bank-restart-01.log.

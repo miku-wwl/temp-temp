@@ -1,0 +1,29 @@
+SQL:
+SELECT COALESCE(sum(CASE WHEN p.side = la.normal_side
+        THEN p.amount_minor ELSE -p.amount_minor END), 0)
+FROM ledger_accounts la LEFT JOIN postings p ON p.ledger_account_id = la.id
+WHERE la.id = ? GROUP BY la.id, la.normal_side
+
+PARAMETERS (synthetic): dbd70969-91ee-4cbd-9f09-80eb9b8496ba
+
+PLAN:
+GroupAggregate  (cost=3934.09..15152.75 rows=1 width=54) (actual time=49.051..49.052 rows=1.00 loops=1)
+  Buffers: shared hit=3293
+  ->  Nested Loop Left Join  (cost=3934.09..14407.91 rows=99311 width=36) (actual time=6.890..34.149 rows=100000.00 loops=1)
+        Buffers: shared hit=3293
+        ->  Seq Scan on ledger_accounts la  (cost=0.00..1.32 rows=1 width=22) (actual time=0.019..0.022 rows=1.00 loops=1)
+              Filter: (id = 'dbd70969-91ee-4cbd-9f09-80eb9b8496ba'::uuid)
+              Rows Removed by Filter: 25
+              Buffers: shared hit=1
+        ->  Bitmap Heap Scan on postings p  (cost=3934.09..13413.47 rows=99311 width=30) (actual time=6.867..19.269 rows=100000.00 loops=1)
+              Recheck Cond: (ledger_account_id = 'dbd70969-91ee-4cbd-9f09-80eb9b8496ba'::uuid)
+              Heap Blocks: exact=2470
+              Buffers: shared hit=3292
+              ->  Bitmap Index Scan on ix_postings_ledger_account  (cost=0.00..3909.26 rows=99311 width=0) (actual time=6.525..6.525 rows=100000.00 loops=1)
+                    Index Cond: (ledger_account_id = 'dbd70969-91ee-4cbd-9f09-80eb9b8496ba'::uuid)
+                    Index Searches: 1
+                    Buffers: shared hit=822
+Planning:
+  Buffers: shared hit=79 read=8 dirtied=5
+Planning Time: 1.415 ms
+Execution Time: 49.093 ms

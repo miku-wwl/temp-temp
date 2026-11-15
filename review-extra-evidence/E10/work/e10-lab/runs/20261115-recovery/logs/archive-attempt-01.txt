@@ -1,0 +1,46 @@
+E10 live archive attempt 01
+CapturedAt=2026-11-15T04:11:27.7889420+13:00
+Source=main commit ef10763002db3d2faea40b64a9d0ce19dd568735; recovery protocol evidence/round3/e10/PRE-REGISTRATION.md
+Bank cluster=PostgreSQL 18.7, 127.0.0.1:55439, data=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-data
+Simulator cluster=PostgreSQL 18.7, 127.0.0.1:55440, data=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\simulator-data
+Databases=ledgercore_e10_bank,ledgercore_e10_sim
+WAL archive directory=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal
+Command: SELECT pg_switch_wal();
+Observed switch LSN=0/1CA9CD8
+pg_stat_archiver: archived_count=0; last_archived_wal=NULL; failed_count=3; last_failed_wal=000000010000000000000001
+Archive directory file count=2
+Bank server PID at startup=36976; simulator server PID at startup=17908
+Both clusters stopped cleanly using pg_ctl -m fast; no base backup or restore was attempted.
+Setup errors preserved: combining CREATE ROLE and CREATE DATABASE in one psql -c failed because CREATE DATABASE cannot run inside a transaction block; the statement rolled back. Separate CREATE ROLE and CREATE DATABASE commands then succeeded.
+PowerShell archive failure detail follows:
+2026-11-15 04:06:52.490 NZDT [36976] LOG:  starting PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+2026-11-15 04:06:52.506 NZDT [36976] LOG:  listening on IPv4 address "127.0.0.1", port 55439
+2026-11-15 04:06:52.609 NZDT [12504] LOG:  database system was shut down at 2026-11-15 04:06:48 NZDT
+2026-11-15 04:06:52.619 NZDT [36976] LOG:  database system is ready to accept connections
+2026-11-15 04:06:54.172 NZDT [66116] ERROR:  CREATE DATABASE cannot run inside a transaction block
+2026-11-15 04:06:54.172 NZDT [66116] STATEMENT:  CREATE ROLE ledgercore_e10 LOGIN; CREATE DATABASE ledgercore_e10_bank OWNER ledgercore_e10;
+2026-11-15 04:07:14.037 NZDT [68212] ERROR:  role "ledgercore_e10" does not exist
+2026-11-15 04:07:14.037 NZDT [68212] STATEMENT:  CREATE DATABASE ledgercore_e10_bank OWNER ledgercore_e10
+The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+2026-11-15 04:07:50.846 NZDT [24224] LOG:  archive command failed with exit code 1
+2026-11-15 04:07:50.846 NZDT [24224] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000001" "000000010000000000000001" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+2026-11-15 04:07:52.785 NZDT [24224] LOG:  archive command failed with exit code 1
+2026-11-15 04:07:52.785 NZDT [24224] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000001" "000000010000000000000001" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+2026-11-15 04:07:54.707 NZDT [24224] LOG:  archive command failed with exit code 1
+2026-11-15 04:07:54.707 NZDT [24224] DETAIL:  The failed archive command was: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\evidence\round3\e10\archive-wal.ps1" "pg_wal\000000010000000000000001" "000000010000000000000001" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal"
+2026-11-15 04:07:54.707 NZDT [24224] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+2026-11-15 04:09:20.330 NZDT [36976] LOG:  received fast shutdown request
+2026-11-15 04:09:20.333 NZDT [36976] LOG:  aborting any active transactions
+2026-11-15 04:09:20.345 NZDT [36976] LOG:  background worker "logical replication launcher" (PID 22996) exited with exit code 1
+2026-11-15 04:09:20.345 NZDT [63948] LOG:  shutting down
+2026-11-15 04:09:20.441 NZDT [63948] LOG:  checkpoint starting: shutdown immediate
+2026-11-15 04:09:20.722 NZDT [63948] LOG:  checkpoint complete: wrote 1044 buffers (6.4%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.035 s, sync=0.201 s, total=0.283 s; sync files=319, longest=0.002 s, average=0.001 s; distance=24554 kB, estimate=24554 kB; lsn=0/3000028, redo lsn=0/3000028
+2026-11-15 04:09:21.617 NZDT [36976] LOG:  database system is shut down
+
+Correction captured after the log header, following the helper source update and before post-fix validation:
+- At initial query time before the patch took effect, pg_stat_archiver was archived_count=0, failed_count=3. Do not interpret this as a final post-fix count.
+- After archive-wal.ps1 switched to .NET SHA-256 and before clean shutdown, the archive directory contained two 16777216-byte files: 000000010000000000000001 (SHA-256 c212d3a1f850952dcc46b9e4d4ea545425cb20abc38f099cb3be34299133ae48) and 000000010000000000000002 (SHA-256 d20d2524c0dd2381ca09f96524227640bc4963f49705a7827298b02e6c1e86f1).
+- PostgreSQL archive_status contained 000000010000000000000002.done. The matching pg_wal source for segment 2 had identical length and SHA-256. Segment 1's source had been recycled by the checkpoint, so it was not independently hash-compared.
+- No post-fix pg_stat_archiver query was captured before shutdown. The same-cluster restart must verify the durable archiver counters and segment availability before a backup is accepted.

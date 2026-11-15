@@ -1,0 +1,31 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.9)
+
+2026-11-15T00:25:00.577+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] n.a.l.c.s.ClearingSimulatorApplication   : Starting ClearingSimulatorApplication v0.0.1-SNAPSHOT using Java 21.0.13 with PID 3648 (D:\workshop\nov\ledgercore\clearing-simulator\target\clearing-simulator-0.0.1-SNAPSHOT.jar started by weila in D:\workshop\nov\ledgercore)
+2026-11-15T00:25:00.582+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] n.a.l.c.s.ClearingSimulatorApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-11-15T00:25:03.001+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18096 (http)
+2026-11-15T00:25:03.024+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-15T00:25:03.025+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-15T00:25:03.073+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2382 ms
+2026-11-15T00:25:03.752+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-15T00:25:03.952+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2dafae61
+2026-11-15T00:25:03.954+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-15T00:25:03.995+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55438/ledgercore_e7_sim_gap_20261115 (PostgreSQL 18.7)
+2026-11-15T00:25:04.041+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-15T00:25:04.045+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-11-15T00:25:04.061+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-15T00:25:04.152+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-15T00:25:04.187+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - create simulator operation store"
+2026-11-15T00:25:04.254+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.043s)
+2026-11-15T00:25:05.013+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18096 (http) with context path '/'
+2026-11-15T00:25:05.040+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [           main] n.a.l.c.s.ClearingSimulatorApplication   : Started ClearingSimulatorApplication in 5.178 seconds (process running for 6.245)
+2026-11-15T00:26:06.447+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [.1-18096-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-15T00:26:06.448+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [.1-18096-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-15T00:26:06.450+13:00  INFO 3648 --- [LedgerCore Clearing Simulator] [.1-18096-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms

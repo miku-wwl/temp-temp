@@ -1,0 +1,60 @@
+Pager usage is off.
+    item     |             value             
+-------------+-------------------------------
+ observed_at | 2026-11-15 05:34:31.700955+13
+(1 row)
+
+                  id                  |             operation_id             |  status   | external_status | amount_minor |                          intent_digest                           |                         approved_digest                          | approved_version | version |       booking_journal_entry_id       |     settlement_journal_entry_id      | reversal_journal_entry_id 
+--------------------------------------+--------------------------------------+-----------+-----------------+--------------+------------------------------------------------------------------+------------------------------------------------------------------+------------------+---------+--------------------------------------+--------------------------------------+---------------------------
+ c28b7080-d808-471c-a2aa-d35cb66eadcc | c28b7080-d808-471c-a2aa-d35cb66eadcc | COMPLETED | SETTLED         |          500 | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4 | 609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4 |                1 |       1 | ce99cd77-ef1e-4fc2-89c3-f575c4d107a2 | 776d7422-3f9a-400d-a80a-4e14218e6f10 | 
+(1 row)
+
+             callback_id              | sequence_no | external_status |                          payload_digest                          |          received_at          
+--------------------------------------+-------------+-----------------+------------------------------------------------------------------+-------------------------------
+ a1154eb0-00ea-493a-a228-72a683482a9e |           1 | PENDING         | a6158f73f1fccf5428860e24204cef3465ce3adb90407523f6e99ba230b5bbc3 | 2026-11-15 05:33:12.876475+13
+ c756c41b-0b8f-4226-9ba5-36372d0c3676 |           2 | SETTLED         | 0ca0fb212c1f58cb35e8568a9c1e58afd0dcaa4c2017f85ae45adc2e07a5919a | 2026-11-15 05:33:12.982937+13
+(2 rows)
+
+                  id                  |        entry_type         |                             reference                             | reverses_entry_id | postings | debit_minor | credit_minor 
+--------------------------------------+---------------------------+-------------------------------------------------------------------+-------------------+----------+-------------+--------------
+ ce99cd77-ef1e-4fc2-89c3-f575c4d107a2 | CORPORATE_PAYMENT_BOOKING | corporate-payment:c28b7080-d808-471c-a2aa-d35cb66eadcc:booking    |                   |        2 |         500 |          500
+ 776d7422-3f9a-400d-a80a-4e14218e6f10 | CLEARING_SETTLEMENT       | corporate-payment:c28b7080-d808-471c-a2aa-d35cb66eadcc:settlement |                   |        2 |         500 |          500
+(2 rows)
+
+   item   | value 
+----------+-------
+ journals |     6
+(1 row)
+
+        item         | value 
+---------------------+-------
+ unbalanced_journals |     0
+(1 row)
+
+    ledger_balance_by_kind     
+-------------------------------
+ CLEARING_PAYABLE:NZD:0
+ CUSTOMER_DEPOSIT:NZD:299500
+ SIMULATION_RESERVE:NZD:299500
+(3 rows)
+
+         item          | count 
+-----------------------+-------
+ projection_mismatches |     0
+(1 row)
+
+    item    | count 
+------------+-------
+ B_receipts |     1
+(1 row)
+
+  item  | count 
+--------+-------
+ C_rows |     0
+(1 row)
+
+  item  |  status   | count 
+--------+-----------+-------
+ outbox | DELIVERED |    10
+(1 row)
+

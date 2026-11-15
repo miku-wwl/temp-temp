@@ -1,0 +1,23 @@
+SQL:
+SELECT COALESCE(sum(CASE WHEN p.side = la.normal_side
+        THEN p.amount_minor ELSE -p.amount_minor END), 0)
+FROM ledger_accounts la LEFT JOIN postings p ON p.ledger_account_id = la.id
+WHERE la.id = ? GROUP BY la.id, la.normal_side
+
+PARAMETERS (synthetic): 40353049-4e52-4821-8212-79f4a80be68e
+
+PLAN:
+GroupAggregate  (cost=0.57..16.63 rows=1 width=54) (actual time=0.874..0.874 rows=1.00 loops=1)
+  Buffers: shared hit=1235
+  ->  Nested Loop Left Join  (cost=0.57..16.61 rows=1 width=36) (actual time=0.028..0.689 rows=1252.00 loops=1)
+        Buffers: shared hit=1235
+        ->  Index Scan using uq_ledger_accounts_id_currency on ledger_accounts la  (cost=0.28..8.30 rows=1 width=22) (actual time=0.015..0.015 rows=1.00 loops=1)
+              Index Cond: (id = '40353049-4e52-4821-8212-79f4a80be68e'::uuid)
+              Index Searches: 1
+              Buffers: shared hit=3
+        ->  Index Scan using ix_postings_ledger_account on postings p  (cost=0.29..8.30 rows=1 width=30) (actual time=0.011..0.512 rows=1252.00 loops=1)
+              Index Cond: (ledger_account_id = '40353049-4e52-4821-8212-79f4a80be68e'::uuid)
+              Index Searches: 1
+              Buffers: shared hit=1232
+Planning Time: 0.212 ms
+Execution Time: 0.942 ms

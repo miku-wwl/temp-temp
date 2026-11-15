@@ -1,0 +1,93 @@
+Command: backend\mvnw.cmd --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
+Source branch: main
+Source HEAD before E7 commit: 2a49eecaee0db6c227addec57bf01c7410ec7a9e
+JDK: 21.0.13
+PostgreSQL: 18.7, host 127.0.0.1, port 55438
+Fresh disposable test database: ledgercore_e7_finalverify_20261115
+Maven result: BUILD SUCCESS, 83 tests, 0 failures, 0 errors, 0 skipped; 02:19 min; 2026-11-15 00:36:15 +13:00
+ledgercore_e7_finalverify_20261115|ledgercore_e7|127.0.0.1|55438
+1|create customer and account tables|true
+2|create ledger tables|true
+3|create transfers and idempotency|true
+4|enforce idempotency receipt lifecycle|true
+5|add organizations and corporate account ownership|true
+6|add durable payroll batches and items|true
+7|harden payroll intent and result integrity|true
+8|add policy b payments and durable events|true
+9|harden clearing callback lifecycle|true
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.accounts.AccountDomainTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.276 s -- in nz.ac.ledgercore.accounts.AccountDomainTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.clearing.ClearingCallbackSecurityIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.22 s -- in nz.ac.ledgercore.clearing.ClearingCallbackSecurityIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.clearing.ClearingReserveFailureIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.156 s -- in nz.ac.ledgercore.clearing.ClearingReserveFailureIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.CorrelationIdTests
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in nz.ac.ledgercore.CorrelationIdTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.events.DurableOutboxPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.598 s -- in nz.ac.ledgercore.events.DurableOutboxPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.FullStackApiPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.198 s -- in nz.ac.ledgercore.FullStackApiPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.identity.CustomerPrincipalTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in nz.ac.ledgercore.identity.CustomerPrincipalTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.ledger.JournalEntryTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in nz.ac.ledgercore.ledger.JournalEntryTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.ledger.LedgerPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.450 s -- in nz.ac.ledgercore.ledger.LedgerPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.ledger.MoneyTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in nz.ac.ledgercore.ledger.MoneyTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.LedgerCoreApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.170 s -- in nz.ac.ledgercore.LedgerCoreApplicationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.MigrationCompatibilityPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.19 s -- in nz.ac.ledgercore.MigrationCompatibilityPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.ModuleArchitectureTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.522 s -- in nz.ac.ledgercore.ModuleArchitectureTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.organizations.OrganizationPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.717 s -- in nz.ac.ledgercore.organizations.OrganizationPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.payroll.PayrollContentDigestTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in nz.ac.ledgercore.payroll.PayrollContentDigestTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.payroll.PayrollIntegrityPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 44.28 s -- in nz.ac.ledgercore.payroll.PayrollIntegrityPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.payroll.PayrollPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.57 s -- in nz.ac.ledgercore.payroll.PayrollPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.reconciliation.ReconciliationPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.486 s -- in nz.ac.ledgercore.reconciliation.ReconciliationPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Test set: nz.ac.ledgercore.transfers.TransferPostgresIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.507 s -- in nz.ac.ledgercore.transfers.TransferPostgresIntegrationTests

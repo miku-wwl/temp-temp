@@ -1,0 +1,68 @@
+2026-11-15 04:35:14.106 NZDT [61216] LOG:  starting PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+2026-11-15 04:35:14.120 NZDT [61216] LOG:  listening on IPv4 address "127.0.0.1", port 55440
+2026-11-15 04:35:14.239 NZDT [7336] LOG:  database system was shut down at 2026-11-15 04:27:06 NZDT
+2026-11-15 04:35:14.251 NZDT [61216] LOG:  database system is ready to accept connections
+2026-11-15 04:35:14.259 NZDT [24684] FATAL:  the database system is starting up
+2026-11-15 04:35:15.609 NZDT [7972] FATAL:  role "weila" does not exist
+2026-11-15 04:40:14.231 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 04:40:14.244 NZDT [17016] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.014 s; sync files=2, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1D2E190, redo lsn=0/1D2E138
+2026-11-15 04:43:16.797 NZDT [56484] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.797 NZDT [3140] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.797 NZDT [63344] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.799 NZDT [61088] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.799 NZDT [24980] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.799 NZDT [8012] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.800 NZDT [3208] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.800 NZDT [27812] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.800 NZDT [48304] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:43:16.800 NZDT [59580] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 04:45:14.252 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 04:45:23.322 NZDT [17016] LOG:  checkpoint complete: wrote 83 buffers (0.5%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=9.016 s, sync=0.048 s, total=9.071 s; sync files=63, longest=0.004 s, average=0.001 s; distance=464 kB, estimate=464 kB; lsn=0/1DA2200, redo lsn=0/1DA2170
+2026-11-15 04:50:14.325 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 04:50:16.736 NZDT [17016] LOG:  checkpoint complete: wrote 22 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.388 s, sync=0.015 s, total=2.412 s; sync files=15, longest=0.003 s, average=0.001 s; distance=33 kB, estimate=420 kB; lsn=0/1DAA718, redo lsn=0/1DAA6C0
+2026-11-15 04:58:44.138 NZDT [22280] FATAL:  role "weila" does not exist
+2026-11-15 05:05:14.761 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 05:05:14.872 NZDT [17016] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.104 s, sync=0.001 s, total=0.112 s; sync files=1, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=379 kB; lsn=0/1DABB00, redo lsn=0/1DABAA8
+2026-11-15 05:20:14.907 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 05:20:16.003 NZDT [17016] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.079 s, sync=0.009 s, total=1.096 s; sync files=11, longest=0.002 s, average=0.001 s; distance=8 kB, estimate=342 kB; lsn=0/1DADB38, redo lsn=0/1DADAE0
+2026-11-15 05:25:14.010 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 05:25:14.340 NZDT [17016] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.321 s, sync=0.003 s, total=0.331 s; sync files=3, longest=0.002 s, average=0.001 s; distance=2 kB, estimate=308 kB; lsn=0/1DAE418, redo lsn=0/1DAE3C0
+2026-11-15 05:31:23.383 NZDT [34592] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.384 NZDT [5640] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.385 NZDT [50296] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.385 NZDT [67268] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.385 NZDT [16084] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.386 NZDT [52692] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.386 NZDT [31532] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.386 NZDT [63364] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.386 NZDT [22064] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:31:23.386 NZDT [19464] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+	
+2026-11-15 05:35:14.359 NZDT [17016] LOG:  checkpoint starting: time
+2026-11-15 05:35:15.031 NZDT [17016] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.659 s, sync=0.007 s, total=0.672 s; sync files=7, longest=0.002 s, average=0.001 s; distance=9 kB, estimate=278 kB; lsn=0/1DB0818, redo lsn=0/1DB07C0
+2026-11-15 05:48:59.935 NZDT [61216] LOG:  received fast shutdown request
+2026-11-15 05:48:59.938 NZDT [61216] LOG:  aborting any active transactions
+2026-11-15 05:48:59.952 NZDT [61216] LOG:  background worker "logical replication launcher" (PID 3808) exited with exit code 1
+2026-11-15 05:48:59.953 NZDT [17016] LOG:  shutting down
+2026-11-15 05:48:59.954 NZDT [17016] LOG:  checkpoint starting: shutdown immediate
+2026-11-15 05:48:59.965 NZDT [17016] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.012 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=250 kB; lsn=0/1DB08C8, redo lsn=0/1DB08C8
+2026-11-15 05:49:00.005 NZDT [61216] LOG:  database system is shut down

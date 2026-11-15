@@ -1,0 +1,4 @@
+HTTP 404
+GET /api/payments/082c7525-8f19-456c-bc9e-719055c62c9e
+
+{"detail":"Organization was not found.","instance":"/api/payments/082c7525-8f19-456c-bc9e-719055c62c9e","status":404,"title":"Not Found","type":"about:blank","correlationId":"00d12f4b-25c1-407d-91de-73721a2d7c4b"}

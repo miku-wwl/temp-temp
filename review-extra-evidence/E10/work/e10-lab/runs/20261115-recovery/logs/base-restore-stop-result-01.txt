@@ -1,0 +1,7 @@
+stop_requested=2026-11-15T05:15:14.8860396+13:00
+pg_ctl_exit=0
+pgctl_stdout=waiting for server to shut down.... done
+server stopped
+port_55441_accepting=False
+server_process_remaining=False
+stop_verified=True

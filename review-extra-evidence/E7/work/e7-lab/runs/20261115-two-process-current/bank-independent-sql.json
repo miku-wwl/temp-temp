@@ -1,0 +1,50 @@
+{
+    "payment": {
+        "id": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "status": "COMPLETED",
+        "amountMinor": 1000,
+        "operationId": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "externalStatus": "SETTLED",
+        "bookingJournalEntryId": "5215a031-d8ff-4c43-aefd-7bbd43d6074d",
+        "settlementJournalEntryId": "4f901d46-f293-4724-a70b-d673db779570",
+        "intentDigestMatchesApproval": true
+    },
+    "paymentJournals": [
+        {
+            "id": "4f901d46-f293-4724-a70b-d673db779570",
+            "debits": 1000,
+            "credits": 1000,
+            "postings": 2,
+            "reference": "corporate-payment:13a02dd6-22ca-4523-9c16-a8d8432780db:settlement",
+            "entry_type": "CLEARING_SETTLEMENT"
+        },
+        {
+            "id": "5215a031-d8ff-4c43-aefd-7bbd43d6074d",
+            "debits": 1000,
+            "credits": 1000,
+            "postings": 2,
+            "reference": "corporate-payment:13a02dd6-22ca-4523-9c16-a8d8432780db:booking",
+            "entry_type": "CORPORATE_PAYMENT_BOOKING"
+        }
+    ],
+    "databaseIdentity": "ledgercore_e7_bank2_20261115:127.0.0.1:55438:ledgercore_e7b2",
+    "bankCallbackInbox": [
+        {
+            "status": "SETTLED",
+            "sequenceNo": 1
+        }
+    ],
+    "clearingInstruction": {
+        "status": "SETTLED",
+        "created_at": "2026-11-15T00:21:04.009886+13:00",
+        "last_error": null,
+        "updated_at": "2026-11-15T00:21:05.703064+13:00",
+        "operation_id": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "attempt_count": 1,
+        "intent_digest": "b47d1fef353ba687eb0dc9ad91e09ea935e9fd322d7c667a4cb78601f203ea33",
+        "payment_intent_id": "13a02dd6-22ca-4523-9c16-a8d8432780db",
+        "simulator_reference": "SIM-13A02DD622CA45239C16"
+    },
+    "reconciliationAuditCount": 1,
+    "organizationProjectionMismatchCount": 0
+}

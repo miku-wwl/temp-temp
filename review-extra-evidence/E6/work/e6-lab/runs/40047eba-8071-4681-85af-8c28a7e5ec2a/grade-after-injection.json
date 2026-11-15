@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "runId": "40047eba-8071-4681-85af-8c28a7e5ec2a",
+  "caseName": "outbox-before-dispatch",
+  "phase": "after_injection",
+  "verdict": "PASS",
+  "injectionObserved": true,
+  "faultPoint": "OUTBOX_PERSISTED_BEFORE_DISPATCH",
+  "gradedAt": "2026-11-14T10:04:35.8901587Z",
+  "independentPostgresState": {
+    "database": "ledgercore_e6_40047eba80714681",
+    "server_address": "127.0.0.1/32",
+    "server_port": 55437,
+    "transfer_count": 1,
+    "receipt_count": 1,
+    "successful_receipt_count": 1,
+    "outbox_count": 1,
+    "outbox_states": "PENDING:0",
+    "unbalanced_entry_count": 0,
+    "negative_projection_count": 0,
+    "projection_mismatch_count": 0,
+    "source_balance_minor": 99000,
+    "target_balance_minor": 101000
+  },
+  "checks": {
+    "expected_transfer_count": true,
+    "expected_receipt_count": true,
+    "successful_receipt": true,
+    "no_unbalanced_entries": true,
+    "no_negative_projection": true,
+    "projections_match_ledger": true,
+    "outbox_durable": true,
+    "outbox_expected_dispatch": true,
+    "source_balance_expected": true,
+    "target_balance_expected": true
+  }
+}

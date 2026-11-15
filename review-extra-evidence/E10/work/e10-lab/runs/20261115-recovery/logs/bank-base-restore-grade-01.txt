@@ -1,0 +1,125 @@
+grade_start=2026-11-15T05:12:46.1513361+13:00;port=55441;database=ledgercore_e10_bank;role=postgres;read_only_sql=true
+    item     |             value             
+-------------+-------------------------------
+ observation | 2026-11-15 05:12:46.299001+13
+(1 row)
+
+      item      |                                  value                                  
+----------------+-------------------------------------------------------------------------
+ server_version | PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+(1 row)
+
+    item     | value 
+-------------+-------
+ is_recovery | false
+(1 row)
+
+ installed_rank | version |  checksum   | success |                    description                    
+----------------+---------+-------------+---------+---------------------------------------------------
+              1 | 1       | -1500817779 | t       | create customer and account tables
+              2 | 2       |  1445661118 | t       | create ledger tables
+              3 | 3       | -1568142027 | t       | create transfers and idempotency
+              4 | 4       |   512865030 | t       | enforce idempotency receipt lifecycle
+              5 | 5       | -1572619169 | t       | add organizations and corporate account ownership
+              6 | 6       |  -371991565 | t       | add durable payroll batches and items
+              7 | 7       |   638694306 | t       | harden payroll intent and result integrity
+              8 | 8       | -1628563391 | t       | add policy b payments and durable events
+              9 | 9       | -1866598791 | t       | harden clearing callback lifecycle
+             10 | 10      |   794183703 | t       | index pending payroll results by batch
+             11 | 11      |  1670107448 | t       | drop unhelpful pending payroll index
+(11 rows)
+
+      item       | value 
+-----------------+-------
+ journal_entries | 5
+(1 row)
+
+        item         | value 
+---------------------+-------
+ unbalanced_journals | 0
+(1 row)
+
+    item    |                                 value                                  
+------------+------------------------------------------------------------------------
+ transfer_B | 93473c32-1c09-4c4a-8808-7e4e95f736b6:725:2026-11-15 04:51:38.575342+13
+(1 row)
+
+   item    | value 
+-----------+-------
+ receipt_B | 1
+(1 row)
+
+   item    |                                                                                                                                          value                                                                                                                                           
+-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ payment_A | c28b7080-d808-471c-a2aa-d35cb66eadcc:c28b7080-d808-471c-a2aa-d35cb66eadcc:PENDING_CLEARING:NULL:500:609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4:609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4:1:1:ce99cd77-ef1e-4fc2-89c3-f575c4d107a2:NULL:NULL
+(1 row)
+
+          item          |                                                   value                                                    
+------------------------+------------------------------------------------------------------------------------------------------------
+ clearing_instruction_A | c28b7080-d808-471c-a2aa-d35cb66eadcc:SENT:609051a4e1ac7b9395c0a067e603e7ad0521d44b0202dcb7f8a9ecaf10b650d4
+(1 row)
+
+        item         | value 
+---------------------+-------
+ callback_inbox_rows | 0
+(1 row)
+
+      item       |    value    
+-----------------+-------------
+ outbox_statuses | DELIVERED:8
+(1 row)
+
+         item          | value 
+-----------------------+-------
+ projection_mismatches | 0
+(1 row)
+
+    ledger_balance_by_kind     
+-------------------------------
+ CLEARING_PAYABLE:NZD:500
+ CUSTOMER_DEPOSIT:NZD:299500
+ SIMULATION_RESERVE:NZD:300000
+(3 rows)
+
+               item                | value 
+-----------------------------------+-------
+ negative_customer_ledger_accounts | 0
+(1 row)
+
+              item              | value 
+--------------------------------+-------
+ payroll_item_result_mismatches | 0
+(1 row)
+
+                       v7_trigger                        
+---------------------------------------------------------
+ payroll_batches.trg_payroll_batch_transition
+ payroll_item_results.trg_payroll_item_result_creation
+ payroll_item_results.trg_payroll_item_result_retention
+ payroll_item_results.trg_payroll_item_result_transition
+ payroll_items.trg_payroll_item_intent_mutability
+ payroll_items.trg_payroll_item_result_required
+(6 rows)
+
+                                         payroll_fk                                         
+--------------------------------------------------------------------------------------------
+ payroll_item_results.fk_payroll_item_results_item_batch:validated=true:deferrable=false
+ payroll_item_results.payroll_item_results_transfer_id_fkey:validated=true:deferrable=false
+ payroll_items.fk_payroll_items_personal_payee:validated=true:deferrable=false
+ payroll_items.payroll_items_batch_id_fkey:validated=true:deferrable=false
+(4 rows)
+
+                 indexname                 |                                                                    indexdef                                                                     
+-------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------
+ ix_payroll_item_results_batch_status      | CREATE INDEX ix_payroll_item_results_batch_status ON public.payroll_item_results USING btree (batch_id, status)
+ ix_payroll_item_results_pending           | CREATE INDEX ix_payroll_item_results_pending ON public.payroll_item_results USING btree (item_id) WHERE ((status)::text = 'PENDING'::text)
+ payroll_item_results_pkey                 | CREATE UNIQUE INDEX payroll_item_results_pkey ON public.payroll_item_results USING btree (item_id)
+ payroll_item_results_transfer_id_key      | CREATE UNIQUE INDEX payroll_item_results_transfer_id_key ON public.payroll_item_results USING btree (transfer_id)
+ ix_payroll_items_batch_payee              | CREATE INDEX ix_payroll_items_batch_payee ON public.payroll_items USING btree (batch_id, payee_account_id)
+ payroll_items_pkey                        | CREATE UNIQUE INDEX payroll_items_pkey ON public.payroll_items USING btree (id)
+ uq_payroll_items_batch_employee_reference | CREATE UNIQUE INDEX uq_payroll_items_batch_employee_reference ON public.payroll_items USING btree (batch_id, lower((employee_reference)::text))
+ uq_payroll_items_batch_sequence           | CREATE UNIQUE INDEX uq_payroll_items_batch_sequence ON public.payroll_items USING btree (batch_id, sequence_no)
+ uq_payroll_items_id_batch                 | CREATE UNIQUE INDEX uq_payroll_items_id_batch ON public.payroll_items USING btree (id, batch_id)
+(9 rows)
+
+grade_end=2026-11-15T05:12:46.6139035+13:00;exit_code=0

@@ -1,0 +1,42 @@
+SQL:
+SELECT b.id AS batch_id, b.status AS batch_status, b.payer_account_id,
+       b.created_by_customer_id, i.id AS item_id, i.payee_account_id,
+       i.amount_minor, r.status AS item_status, r.transfer_id
+FROM payroll_item_results r
+JOIN payroll_items i ON i.id = r.item_id AND i.batch_id = r.batch_id
+JOIN payroll_batches b ON b.id = r.batch_id
+WHERE r.batch_id = ? AND r.status = 'PENDING'
+ORDER BY i.sequence_no
+LIMIT 1 FOR UPDATE OF r SKIP LOCKED
+
+PARAMETERS (synthetic): 64abedda-934e-4a55-b97d-1bf3393b14ba
+
+PLAN:
+Limit  (cost=0.56..1.85 rows=1 width=201) (actual time=9.533..9.535 rows=1.00 loops=1)
+  Buffers: shared hit=7616
+  ->  LockRows  (cost=0.56..2770.88 rows=2149 width=201) (actual time=9.532..9.533 rows=1.00 loops=1)
+        Buffers: shared hit=7616
+        ->  Nested Loop  (cost=0.56..2749.39 rows=2149 width=201) (actual time=9.522..9.523 rows=1.00 loops=1)
+              Buffers: shared hit=7615
+              ->  Nested Loop  (cost=0.56..2721.45 rows=2149 width=97) (actual time=9.481..9.482 rows=1.00 loops=1)
+                    Buffers: shared hit=7614
+                    ->  Index Scan using uq_payroll_items_batch_sequence on payroll_items i  (cost=0.28..733.07 rows=5000 width=66) (actual time=0.013..2.296 rows=3751.00 loops=1)
+                          Index Cond: (batch_id = '64abedda-934e-4a55-b97d-1bf3393b14ba'::uuid)
+                          Index Searches: 1
+                          Buffers: shared hit=109
+                    ->  Index Scan using ix_payroll_item_results_pending on payroll_item_results r  (cost=0.28..0.40 rows=1 width=63) (actual time=0.002..0.002 rows=0.00 loops=3751)
+                          Index Cond: (item_id = i.id)
+                          Filter: ((batch_id = '64abedda-934e-4a55-b97d-1bf3393b14ba'::uuid) AND ((status)::text = 'PENDING'::text))
+                          Index Searches: 3751
+                          Buffers: shared hit=7505
+              ->  Materialize  (cost=0.00..1.08 rows=1 width=120) (actual time=0.038..0.039 rows=1.00 loops=1)
+                    Storage: Memory  Maximum Storage: 17kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on payroll_batches b  (cost=0.00..1.07 rows=1 width=120) (actual time=0.029..0.029 rows=1.00 loops=1)
+                          Filter: (id = '64abedda-934e-4a55-b97d-1bf3393b14ba'::uuid)
+                          Rows Removed by Filter: 3
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.598 ms
+Execution Time: 9.591 ms
