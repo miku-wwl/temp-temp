@@ -1,0 +1,24 @@
+PDF: A00-01_Landing_Zone_与_Control_Tower_4.0.pdf  pages=22  size=3894 KB
+chars=29514  markers=none
+p01 ink=0.113 fill=97% 
+p02 ink=0.113 fill=69% 
+p03 ink=0.146 fill=94% 
+p04 ink=0.121 fill=98% 
+p05 ink=0.134 fill=98% 
+p06 ink=0.306 fill=100% 
+p07 ink=0.077 fill=87% 
+p08 ink=0.183 fill=97% 
+p09 ink=0.093 fill=97% 
+p10 ink=0.130 fill=97% 
+p11 ink=0.353 fill=78% 
+p12 ink=0.209 fill=96% 
+p13 ink=0.109 fill=96% 
+p14 ink=0.102 fill=97% 
+p15 ink=0.113 fill=98% 
+p16 ink=0.314 fill=91% 
+p17 ink=0.096 fill=92% 
+p18 ink=0.141 fill=99% 
+p19 ink=0.097 fill=78% 
+p20 ink=0.101 fill=94% 
+p21 ink=0.133 fill=97% 
+p22 ink=0.036 fill=20% 
