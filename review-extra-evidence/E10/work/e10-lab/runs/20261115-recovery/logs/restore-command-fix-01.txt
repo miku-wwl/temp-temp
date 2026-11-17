@@ -1,8 +1,0 @@
-helper=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\restore-wal.ps1
-manual_probe_source=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal\000000010000000000000028
-manual_probe_destination=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\logs\restore-command-probe\powershell-script-test
-manual_probe_exit=0
-manual_probe_bytes=16777216
-manual_probe_sha256=2f04e08e440741b86eb25ee9747327820127386ac2ea788de975b5958428d301
-effective_restore_command=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\restore-wal.ps1" "D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\bank-wal%f" "%p"
-helper_test_log=2026-11-15T05:25:36.9579319+13:00|restored|000000010000000000000028|16777216

@@ -1,9 +1,0 @@
-probe_start=2026-11-15T05:13:36.6078581+13:00
-first_java_log_timestamp=11/15/2026 05:13:10
-readiness_at=2026-11-15T05:14:38.3224848+13:00
-http_status=200
-actuator_health=
-process_id=61788
-listener=127.0.0.1:18096
-loopback_only=True
-ready=False

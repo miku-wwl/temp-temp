@@ -1,6 +1,0 @@
-verify_start=2026-11-15T05:10:20.3265462+13:00;backup=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\base-backup;option_set=--exit-on-error --progress;checksums=enabled
-    0/34336 kB (0%) verified
-29186/34336 kB (84%) verified
-34336/34336 kB (100%) verified
-backup successfully verified
-verify_end=2026-11-15T05:10:21.1726124+13:00;exit_code=0;duration_seconds=0.797

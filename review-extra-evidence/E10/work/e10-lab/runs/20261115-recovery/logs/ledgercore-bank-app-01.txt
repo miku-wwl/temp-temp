@@ -1,7 +1,0 @@
-StartedAt=2026-11-15T04:46:04.7720763+13:00
-PID=33524
-HTTP=127.0.0.1:18096
-Database=ledgercore_e10_bank@127.0.0.1:55439
-ClearingSimulator=127.0.0.1:18097
-ClearingEnabled=true
-SimulatorCallbackDispatchEnabled=false

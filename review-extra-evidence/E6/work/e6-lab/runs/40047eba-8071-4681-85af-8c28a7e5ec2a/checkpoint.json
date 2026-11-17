@@ -1,1 +1,0 @@
-{"runId":"40047eba-8071-4681-85af-8c28a7e5ec2a","caseName":"outbox-before-dispatch","faultPoint":"OUTBOX_PERSISTED_BEFORE_DISPATCH","processId":51856,"reachedAt":"2026-11-14T10:04:30.254694400Z","facts":{"idempotencyKey":"e6-transfer-40047eba8071468185af8c28a7e5ec2a","transferId":"6843b734-581b-499c-965f-9515ee769f61"}}

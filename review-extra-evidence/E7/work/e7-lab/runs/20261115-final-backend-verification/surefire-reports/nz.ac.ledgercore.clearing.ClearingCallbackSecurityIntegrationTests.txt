@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: nz.ac.ledgercore.clearing.ClearingCallbackSecurityIntegrationTests
--------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.22 s -- in nz.ac.ledgercore.clearing.ClearingCallbackSecurityIntegrationTests

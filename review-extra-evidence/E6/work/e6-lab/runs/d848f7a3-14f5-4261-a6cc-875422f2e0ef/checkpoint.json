@@ -1,1 +1,0 @@
-{"runId":"d848f7a3-14f5-4261-a6cc-875422f2e0ef","caseName":"precommit-crash","faultPoint":"TRANSFER_PRE_COMMIT","processId":38988,"reachedAt":"2026-11-14T10:12:52.496372300Z","facts":{"transferId":"49185523-8571-4f1b-875b-fe65d205e311","idempotencyKey":"e6-transfer-d848f7a314f54261a6cc875422f2e0ef"}}

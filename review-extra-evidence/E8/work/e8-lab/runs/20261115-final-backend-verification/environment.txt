@@ -1,8 +1,0 @@
-Branch: main
-Base HEAD: b306e76aec7ea5d625b7351bfafc5889d679edaa
-origin/main: b306e76aec7ea5d625b7351bfafc5889d679edaa
-Database: ledgercore_e8_finalverify_20261115
-PostgreSQL host/port: 127.0.0.1:55438
-PostgreSQL version: 18.7
-JDK: 21.0.13
-Command: backend\mvnw.cmd --batch-mode --no-transfer-progress -f backend/pom.xml clean verify

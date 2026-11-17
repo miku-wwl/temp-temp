@@ -1,4 +1,0 @@
-verify_start=2026-11-15T05:09:58.7589958+13:00;backup=D:\workshop\nov\ledgercore\work\e10-lab\runs\20261115-recovery\base-backup
-D:\workshop\nov\ledgercore\work\postgresql-binaries\pgsql\bin\pg_verifybackup.exe: illegal option -- verbose
-pg_verifybackup: hint: Try "pg_verifybackup --help" for more information.
-verify_end=2026-11-15T05:09:58.9802645+13:00;exit_code=1;duration_seconds=0.192
