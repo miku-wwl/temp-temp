@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>A02-03 DNS 与终端节点：解析成功，为何仍超时？</title>
+<meta name="author" content="AWS CloudOps 工程教材编写组">
+<meta name="description" content="从 VPC 内置的 Route 53 Resolver 讲到网关终端节点与接口终端节点，把“解析、连通、加密、授权”拆成可以逐层取证的五道门。">
+<style>
+/* =====================================================================
+   AWS CloudOps 工程教材 · 版式系统
+   参照《高中物理·加速度》样章：三色顶栏、讲次眉题、问题式大标题、
+   情境导入、编号小节、公式框、图卡、例题框、练习卡、要点卡。
+   由 tools/build.py 注入到 build/chapter.html，Chrome headless 打印为 PDF。
+   ===================================================================== */
+:root {
+  --navy: #17384f; --navy2: #1d3b53; --teal: #1a8a8f; --teal-d: #12676b;
+  --teal-l: #e8f4f4; --teal-xl: #f2f8f8; --orange: #e0954a; --orange-d: #a8621f;
+  --orange-l: #fdf3e6; --ink: #22313d; --muted: #5d6d7a; --faint: #8796a3;
+  --line: #d9e3ea; --panel: #f5f8fa; --panel2: #eef4f7; --red: #c0504d;
+  --red-l: #fbefee; --green: #2e7d55; --green-l: #ecf6f0;
+  --mono: "Cascadia Mono", "Consolas", "Noto Sans SC", monospace;
+  --sans: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --serif: "Noto Serif SC", "Times New Roman", serif;
+}
+@page {
+  size: A4; margin: 22mm 17mm 17mm 17mm;
+  @top-left-corner { content: ""; background: linear-gradient(#1d3b53,#1d3b53) top/100% 1.8mm no-repeat; }
+  @top-right-corner { content: ""; background: linear-gradient(#e0954a,#e0954a) top/100% 1.8mm no-repeat; }
+  @bottom-left { content: "AWS CloudOps 工程教材 · 2026 修订版"; font: 400 6.8pt var(--sans); color: #8796a3; vertical-align: top; padding-top: 3mm; border-top: .5pt solid #e1e8ee; }
+  @bottom-right { content: counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero); font: 500 6.8pt var(--sans); color: #8796a3; vertical-align: top; padding-top: 3mm; border-top: .5pt solid #e1e8ee; }
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: var(--sans); font-size: 9.8pt; line-height: 1.74; color: var(--ink);
+  margin: 0; text-align: left; line-break: strict;
+  font-variant-east-asian: proportional-width; hanging-punctuation: allow-end;
+  counter-reset: h2;
+}
+p { margin: 0 0 6.5pt; orphans: 2; widows: 2; }
+strong { color: var(--navy); font-weight: 700; }
+em { font-style: normal; color: var(--teal-d); font-weight: 500; }
+a { color: var(--teal-d); text-decoration: none; }
+code { font-family: var(--mono); font-size: .88em; background: #eef3f6; color: #1d4560; padding: .5pt 3pt; border-radius: 3pt; word-break: normal; overflow-wrap: break-word; }
+sub, sup { line-height: 0; }
+hr { border: 0; border-top: .6pt solid var(--line); margin: 12pt 0; }
+
+/* ---------- 章首页 ---------- */
+.cover { break-after: page; }
+.cover .kicker { margin-top: 2mm; }
+.cover h1 { font-size: 27pt; margin: 4pt 0 6pt; }
+.cover .subtitle { font-size: 12pt; }
+.cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 12pt 0 10pt; }
+.cover-meta > div { background: var(--panel); border: .6pt solid var(--line); border-radius: 7pt; padding: 6pt 8pt; font-size: 8.4pt; line-height: 1.45; color: var(--muted); }
+.cover-meta b { display: block; color: var(--navy); font-size: 9.6pt; margin-top: 1pt; }
+
+/* ---------- 讲次眉题 + 问题式标题 ---------- */
+.opener { break-before: auto; break-inside: avoid; break-after: avoid; margin: 22pt 0 8pt; padding-top: 12pt; border-top: 1.4pt solid #e1e8ee; }
+.opener + * { break-before: avoid; }
+.opener.newpage { break-before: page; border-top: 0; padding-top: 0; margin-top: 0; }
+.opener.nobreak { border-top: 0; padding-top: 0; margin-top: 0; }
+.kicker { font-size: 7.8pt; font-weight: 700; letter-spacing: .22em; color: var(--teal); margin: 0 0 3pt; text-align: left; }
+h1 { font-size: 21pt; line-height: 1.32; font-weight: 800; color: var(--navy); margin: 2pt 0 4pt; letter-spacing: .01em; text-align: left; break-after: avoid; }
+.subtitle { font-size: 11pt; color: var(--muted); margin: 0 0 10pt; text-align: left; line-height: 1.6; }
+
+/* ---------- 编号小节 ---------- */
+h2 {
+  counter-increment: h2; font-size: 13.6pt; font-weight: 800; color: var(--navy);
+  margin: 15pt 0 7pt; padding-left: 9pt; border-left: 3.2pt solid var(--teal);
+  line-height: 1.3; break-after: avoid; text-align: left;
+}
+h2::before { content: counter(h2, decimal-leading-zero); color: var(--navy); margin-right: 6pt; }
+h2::after { content: none; }
+h2 .sep, h2::before { font-variant-numeric: tabular-nums; }
+h2.nonum { counter-increment: none; } h2.nonum::before { content: none; }
+h3 { font-size: 11pt; font-weight: 700; color: var(--navy); margin: 11pt 0 4pt; break-after: avoid; text-align: left; }
+h3::before { content: ""; display: inline-block; width: 5pt; height: 5pt; background: var(--orange); border-radius: 1.2pt; margin: 0 6pt 1.4pt 0; vertical-align: middle; }
+h4 { font-size: 9.8pt; font-weight: 700; color: var(--teal-d); margin: 8pt 0 3pt; break-after: avoid; }
+
+ul, ol { margin: 0 0 7pt; padding-left: 15pt; }
+li { margin: 1.5pt 0; }
+li > p { margin: 0 0 2pt; }
+ul li::marker { color: var(--teal); }
+ol li::marker { color: var(--teal-d); font-weight: 700; }
+
+/* ---------- 提示框族 ---------- */
+.scenario, .tip, .note, .warn, .key, .think, .cost, .safety, .answer, .why, .misc {
+  border-radius: 0 7pt 7pt 0; padding: 7pt 11pt 6pt; margin: 8pt 0 10pt; break-inside: avoid;
+  border-left: 3.2pt solid var(--teal); background: var(--teal-xl);
+}
+.scenario > :last-child, .tip > :last-child, .note > :last-child, .warn > :last-child, .key > :last-child,
+.think > :last-child, .cost > :last-child, .safety > :last-child, .answer > :last-child, .why > :last-child, .misc > :last-child { margin-bottom: 0; }
+.scenario::before, .tip::before, .note::before, .warn::before, .key::before, .think::before,
+.cost::before, .safety::before, .answer::before, .why::before, .misc::before {
+  display: block; font-weight: 800; font-size: 8.6pt; letter-spacing: .06em; margin-bottom: 2pt; color: var(--teal-d);
+}
+.scenario { background: var(--teal-l); }
+.scenario::before { content: "情境导入"; }
+.tip::before { content: "学习提示"; }
+.note::before { content: "说明"; }
+.why::before { content: "为什么这样设计"; }
+.key { background: #edf3f8; border-left-color: var(--navy2); }
+.key::before { content: "关键结论"; color: var(--navy); }
+.think { background: #f6f3fb; border-left-color: #7a62b0; }
+.think::before { content: "思考与讨论"; color: #5d4791; }
+.warn { background: var(--orange-l); border-left-color: var(--orange); }
+.warn::before { content: "易错与风险"; color: var(--orange-d); }
+.cost { background: #f3f7ee; border-left-color: #6f9a3a; }
+.cost::before { content: "成本提示"; color: #4f7426; }
+.safety { background: var(--red-l); border-left-color: var(--red); }
+.safety::before { content: "安全边界"; color: #9c3431; }
+.answer { background: var(--teal-l); }
+.answer::before { content: "答案"; }
+.misc::before { content: attr(data-title); }
+[data-title].tip::before, [data-title].note::before, [data-title].warn::before, [data-title].key::before,
+[data-title].think::before, [data-title].cost::before, [data-title].safety::before, [data-title].answer::before,
+[data-title].why::before, [data-title].scenario::before { content: attr(data-title); }
+
+/* ---------- 公式 / 模型框 ---------- */
+.formula {
+  background: var(--panel2); border-radius: 8pt; padding: 9pt 14pt; margin: 9pt 0 11pt; text-align: center;
+  font-family: var(--serif); font-size: 12.5pt; font-weight: 700; color: var(--navy); break-inside: avoid; line-height: 1.6;
+}
+.formula p { margin: 0; text-align: center; }
+.formula p + p { margin-top: 3pt; }
+.formula .unit, .formula small { font-family: var(--sans); font-size: 8pt; font-weight: 400; color: var(--muted); margin-left: 6pt; }
+.formula code { font-size: .78em; font-weight: 600; }
+
+/* ---------- 卡片网格 ---------- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; margin: 8pt 0 10pt; }
+.cards.three { grid-template-columns: 1fr 1fr 1fr; }
+.cards.one { grid-template-columns: 1fr; }
+.card { border: .7pt solid var(--line); border-radius: 8pt; padding: 7pt 10pt 6pt; background: #fbfcfd; break-inside: avoid; font-size: 9pt; line-height: 1.6; text-align: left; }
+.card::before { content: attr(data-title); display: block; font-weight: 800; color: var(--navy); font-size: 9.6pt; margin-bottom: 3pt; }
+.card:not([data-title])::before { content: none; }
+.card > :last-child { margin-bottom: 0; }
+.card ul, .card ol { padding-left: 12pt; margin-bottom: 0; }
+
+/* ---------- 易混判断（圆形编号） ---------- */
+.pitfalls ol, .steps ol { list-style: none; padding-left: 0; counter-reset: pf; margin: 6pt 0 9pt; }
+.pitfalls li, .steps li { counter-increment: pf; position: relative; padding-left: 22pt; margin: 5pt 0; break-inside: avoid; }
+.pitfalls li::before, .steps li::before {
+  content: counter(pf); position: absolute; left: 0; top: .5pt; width: 14pt; height: 14pt; border-radius: 50%;
+  background: var(--teal-l); color: var(--teal-d); font-size: 7.6pt; font-weight: 800; text-align: center; line-height: 14pt;
+}
+.steps li::before { background: var(--teal); color: #fff; }
+
+/* ---------- 例题 ---------- */
+.example { border: .8pt solid #c9d8e2; border-radius: 9pt; margin: 10pt 0 12pt; overflow: hidden; break-inside: auto; }
+.example > .box-title { display: block; background: var(--navy2); color: #fff; font-weight: 700; font-size: 9.4pt; padding: 6pt 12pt; letter-spacing: .03em; margin: 0 !important; break-after: avoid; }
+.example > * { margin-left: 12pt; margin-right: 12pt; }
+.example > .box-title + * { margin-top: 8pt; break-before: avoid; }
+.example > :last-child { margin-bottom: 9pt; }
+.example h4 { margin-top: 6pt; }
+.example .steps { margin-top: 4pt; }
+
+/* ---------- 练习与答案 ---------- */
+.exercise, .solution, .card, td, th { text-align: left; }
+.exercise { background: var(--orange-l); border-left: 3pt solid var(--orange); border-radius: 0 7pt 7pt 0; padding: 6pt 11pt 5pt; margin: 6pt 0 7pt; break-inside: avoid; font-size: 9.4pt; line-height: 1.65; }
+.exercise::before { content: attr(data-title); display: block; font-weight: 800; font-size: 8.8pt; color: var(--orange-d); margin-bottom: 2pt; }
+.exercise > :last-child { margin-bottom: 0; }
+.exercise ol, .exercise ul { margin-bottom: 0; }
+.solution { background: var(--panel); border: .7pt solid var(--line); border-radius: 7pt; padding: 6pt 11pt 5pt; margin: 5pt 0 6pt; break-inside: avoid; font-size: 9.2pt; line-height: 1.62; }
+.solution::before { content: attr(data-title); display: inline-block; font-weight: 800; color: var(--navy); margin-right: 6pt; padding-right: 6pt; border-right: .8pt solid #c4d0d9; line-height: 1.1; }
+.solution > p:first-of-type { display: inline; }
+.solution > :last-child { margin-bottom: 0; }
+
+/* ---------- 本节要点 ---------- */
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; margin: 8pt 0 10pt; }
+.summary .card::before { content: attr(data-tag); display: inline-block; background: var(--teal-l); color: var(--teal-d); font-size: 7.4pt; font-weight: 700; padding: 1pt 6pt; border-radius: 3pt; margin-bottom: 4pt; letter-spacing: .05em; }
+.summary .card p:first-child strong { font-size: 10.4pt; display: block; margin-bottom: 1pt; }
+
+/* ---------- 实验卡 ---------- */
+.lab { border: .9pt solid #9ccfd1; border-radius: 9pt; margin: 10pt 0 12pt; break-inside: auto; overflow: hidden; }
+.lab > .box-title { display: block; background: var(--teal); color: #fff; font-weight: 700; font-size: 9.6pt; padding: 6pt 12pt; letter-spacing: .03em; margin: 0 !important; break-after: avoid; }
+.lab > * { margin-left: 12pt; margin-right: 12pt; }
+.lab > .box-title + * { margin-top: 8pt; break-before: avoid; }
+.lab > :last-child { margin-bottom: 9pt; }
+.labmeta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: .7pt solid var(--line); border-radius: 7pt; overflow: hidden; margin-top: 8pt; margin-bottom: 8pt; font-size: 8.4pt; line-height: 1.45; }
+.labmeta > div { padding: 5pt 8pt; border-right: .7pt solid var(--line); background: var(--teal-xl); text-align: left; }
+.labmeta > div:last-child { border-right: 0; }
+.labmeta b { display: block; color: var(--teal-d); font-size: 7.6pt; letter-spacing: .08em; }
+
+/* ---------- 故障分析卡 ---------- */
+.fault { border: .8pt solid #e2c7c5; border-radius: 9pt; margin: 9pt 0 11pt; overflow: hidden; break-inside: avoid; }
+.fault > .box-title { display: block; background: #f6e3e1; color: #8e2f2c; font-weight: 800; font-size: 9.2pt; padding: 5pt 11pt; break-after: avoid; }
+.fault dl { display: grid; grid-template-columns: 52pt 1fr; margin: 0; }
+.fault dt { font-weight: 800; color: #8e2f2c; font-size: 8.4pt; padding: 5pt 0 5pt 11pt; border-top: .6pt solid #f1dedc; }
+.fault dd { text-align: left; margin: 0; padding: 5pt 11pt 5pt 4pt; border-top: .6pt solid #f1dedc; font-size: 9.1pt; line-height: 1.6; }
+.fault dd p { margin: 0 0 2pt; }
+.fault > p, .fault > ul, .fault > ol, .fault > div { margin-left: 11pt; margin-right: 11pt; }
+
+/* ---------- 图、截图 ---------- */
+figure { margin: 9pt 0 11pt; padding: 9pt 11pt 6pt; background: #f6fafb; border: .7pt solid #dbe6ec; border-radius: 9pt; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: 7.8pt; color: var(--muted); margin-top: 5pt; line-height: 1.45; text-align: center; }
+figure:has(img.shot) { background: #fff; padding: 6pt 6pt 5pt; }
+figure:has(img.shot) img { border: .7pt solid #c5d1da; border-radius: 4pt; box-shadow: 0 1.2pt 3pt rgba(23,56,79,.13); }
+figure:has(img.shot) figcaption::before { content: "控制台实拍"; display: inline-block; font-size: 6.8pt; font-weight: 700; color: #fff; background: #232f3e; border-radius: 2.5pt; padding: 0 4pt; margin-right: 5pt; letter-spacing: .06em; vertical-align: .6pt; }
+figure:has(img.narrow) { padding-left: 40pt; padding-right: 40pt; }
+
+/* ---------- 表格 ---------- */
+table { width: 100%; border-collapse: collapse; margin: 7pt 0 11pt; font-size: 8.7pt; line-height: 1.52; text-align: left; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--panel2); color: var(--navy); font-weight: 700; padding: 4.5pt 6pt; border-top: 1pt solid #b9cad6; border-bottom: .8pt solid #b9cad6; vertical-align: bottom; }
+td { padding: 4pt 6pt; border-bottom: .6pt solid #e1e8ee; vertical-align: top; }
+td code, th code { font-size: .86em; }
+table.compact { font-size: 8.2pt; }
+caption { caption-side: top; font-size: 7.8pt; color: var(--muted); text-align: left; padding-bottom: 3pt; }
+
+/* ---------- 代码 ---------- */
+.code { margin: 7pt 0 10pt; border: .7pt solid #dfe6ec; border-radius: 6pt; overflow: hidden; background: #f7f9fb; break-inside: auto; }
+.code.keep { break-inside: avoid; }
+.code .code-title { break-after: avoid; background: #e9eff4; color: #445767; font: 600 7.4pt var(--mono); padding: 3pt 9pt; border-bottom: .7pt solid #dfe6ec; letter-spacing: .02em; display: flex; justify-content: space-between; }
+.code .code-title .lang { color: #8a9aa8; font-weight: 400; }
+.code pre { margin: 0; padding: 6pt 9pt 6pt; font: 400 7.9pt/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere; color: #1f2d3a; text-align: left; tab-size: 2; }
+.code pre code { background: none; padding: 0; font-size: 1em; color: inherit; word-break: inherit; }
+.code.console { background: #1f2a35; border-color: #1f2a35; }
+.code.console .code-title { background: #2b3947; color: #c4d2de; border-bottom-color: #34475a; }
+.code.console pre { color: #dfe8ef; }
+.code.console .hl .c, .code.console .hl .c1 { color: #8ea3b5; }
+/* pygments token colours (light) */
+.hl .k, .hl .kd, .hl .kn, .hl .kr, .hl .kc { color: #1d4f91; font-weight: 600; }
+.hl .kt { color: #1d4f91; }
+.hl .s, .hl .s1, .hl .s2, .hl .sb, .hl .sd, .hl .sh, .hl .si, .hl .sx, .hl .dl { color: #0b7a55; }
+.hl .se { color: #a05a00; }
+.hl .c, .hl .c1, .hl .cm, .hl .ch, .hl .cs, .hl .cp { color: #6f8291; font-style: italic; }
+.hl .m, .hl .mi, .hl .mf, .hl .mh, .hl .il { color: #b45d12; }
+.hl .nb, .hl .bp { color: #7a3e9d; }
+.hl .na, .hl .nt { color: #1d6b8f; }
+.hl .nf, .hl .fm { color: #7a3e9d; }
+.hl .nv, .hl .vi { color: #a5452f; }
+.hl .o, .hl .ow { color: #5b6c7a; }
+.hl .p { color: #4b5b68; }
+.hl .gp { color: #1a8a8f; font-weight: 700; user-select: none; }
+.hl .go { color: #4d5e6c; }
+.hl .err { color: inherit; background: none; }
+.hl .hll { background: #fff3c4; }
+
+/* ---------- 参考资料 ---------- */
+.refs ol { font-size: 7.8pt; line-height: 1.42; padding-left: 18pt; margin-top: 4pt; }
+.refs li { margin: 1.5pt 0; break-inside: avoid; text-align: left; }
+.refs .small { display: block; font-size: 7.8pt; line-height: 1.5; margin-bottom: 2pt; }
+.refs a { color: var(--teal-d); word-break: break-all; }
+.small { font-size: 8.4pt; color: var(--muted); }
+.center { text-align: center; }
+.nobreak { break-inside: avoid; }
+.pagebreak { break-before: page; }
+.keep-with-next { break-after: avoid; }
+
+@page {
+  @top-left { content: "AWS CLOUDOPS · 云运维工程实战"; font: 700 7pt "Noto Sans SC"; letter-spacing: .16em; color: #1d3b53;
+    vertical-align: bottom; padding-bottom: 2.6mm; border-bottom: .5pt solid #d5dde3;
+    background: linear-gradient(90deg,#1d3b53 0 52%,#1a8a8f 52% 100%) top/100% 1.8mm no-repeat; }
+  @top-right { content: "第 05 讲 · DNS 与 VPC 终端节点"; font: 400 7pt "Noto Sans SC"; color: #5b6b78; letter-spacing: .04em;
+    vertical-align: bottom; padding-bottom: 2.6mm; border-bottom: .5pt solid #d5dde3;
+    background: linear-gradient(90deg,#1a8a8f 0 32%,#e0954a 32% 100%) top/100% 1.8mm no-repeat; }
+}
+</style>
+<base href="../">
+</head><body>
+<div class="cover">
+<p><span class="kicker">第 05 讲 · 网络基础 ③</span></p>
+<h1 id="dns-与终端节点解析成功为何仍超时">DNS 与终端节点：解析成功，为何仍超时？</h1>
+<p><span class="subtitle">从 VPC 内置的 Route 53 Resolver 讲到网关终端节点与接口终端节点，把“解析、连通、加密、授权”拆成可以逐层取证的五道门。</span></p>
+<div class="cover-meta"><div><b>讲次</b>05 / 19</div><div><b>建议学时</b>4 课时（讲授 2 + 实验 2）</div><div><b>实验费用</b>本地探针 0 元；云上实验约 0.02 美元/小时（接口终端节点）</div><div><b>适用版本</b>Route 53 Resolver · PrivateLink · AWS Provider 6.x</div></div>
+<div class="scenario">
+<p>一个私有子网里的 Lambda 没有 NAT 网关。它读取 S3 对象一切正常；调用 Parameter Store（SSM）的 <code>GetParameter</code> 却每次都超时。奇怪的是，在同一个子网里解析 <code>ssm.us-east-1.amazonaws.com</code>，得到的是一个 10.42.1.x 的私有地址。<strong>DNS 都解析到私网了，为什么还连不上？S3 能用，又说明了什么？</strong></p>
+</div>
+<h2 class="nonum" id="学习目标">学习目标</h2>
+<div class="cards">
+<div class="card" data-title="理解">
+<ul>
+<li>VPC 内 DNS 由谁回答、按什么顺序查找</li>
+<li>网关终端节点为什么“不改 DNS、只改路由”</li>
+<li>接口终端节点的私有 DNS 是怎样实现的</li>
+</ul>
+</div>
+<div class="card" data-title="推理">
+<ul>
+<li>用“五道门”模型给任何 API 故障分层</li>
+<li>由错误类型反推出问题所在的层</li>
+<li>判断该用网关、接口，还是 NAT</li>
+</ul>
+</div>
+<div class="card" data-title="实操">
+<ul>
+<li>本地逐层探测一个 AWS 端点（零费用）</li>
+<li>Terraform 搭建无 NAT 的终端节点实验</li>
+<li>用一条安全组规则制造并修复故障</li>
+</ul>
+</div>
+<div class="card" data-title="排障">
+<ul>
+<li>私有 DNS 不生效：DNS 属性与 DHCP 选项</li>
+<li>网络修好后出现 AccessDenied</li>
+<li>桶策略中的 aws:SourceIp 陷阱</li>
+</ul>
+</div>
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>本讲结构</th>
+<th>要回答的问题</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一、五道门</td>
+<td>一次 AWS API 调用要过几关？</td>
+<td>分层模型与故障特征</td>
+</tr>
+<tr>
+<td>二、VPC 里的 DNS</td>
+<td>谁在回答 DNS？同一个名字为何有两个答案？</td>
+<td>Resolver 模型、实拍与实测</td>
+</tr>
+<tr>
+<td>三、两类终端节点</td>
+<td>网关和接口有什么本质区别？</td>
+<td>机制对比、选型与费用</td>
+</tr>
+<tr>
+<td>四、实操</td>
+<td>怎样逐层取证？怎样只改一个变量？</td>
+<td>layers 探针、Terraform 实验</td>
+</tr>
+<tr>
+<td>五～六、排障与练习</td>
+<td>超时、拒绝、403 各查什么？</td>
+<td>故障卡、练习</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="opener nobreak">
+<p><span class="kicker">一 · 分层模型</span></p>
+<h1 id="一次-aws-api-调用要过几道门">一次 AWS API 调用要过几道门？</h1>
+<p><span class="subtitle">调用 AWS API 本质上是一次 HTTPS 请求。把它拆成五层，每一层都有自己的“失败长相”。</span></p>
+</div>
+<h2 id="五道门与它们的失败特征">五道门与它们的失败特征</h2>
+<div class="formula">
+<p>API 调用成功 ＝ DNS 解析 × 网络可达 × TLS 握手 × 服务响应 × 授权通过</p>
+</div>
+<figure>
+<img src="figures/five-gates.svg" alt="图 5-1｜一次 AWS API 调用的五道门，以及每一道门失败时的典型现象" />
+<figcaption aria-hidden="true">图 5-1｜一次 AWS API 调用的五道门，以及每一道门失败时的典型现象</figcaption>
+</figure>
+<p>这个模型最大的用处是<strong>用现象定位层次</strong>：</p>
+<ul>
+<li>解析失败（<code>getaddrinfo failed</code>、NXDOMAIN）→ 第①层：DNS 设置、DHCP 选项、域名拼写。</li>
+<li><strong>超时</strong> → 第②层：路由、NACL、客户端出站规则、终端节点网卡的入站规则。DNS 和 IAM 都不会导致“超时”。</li>
+<li>证书错误 → 第③层：用 IP 直连、主机名不匹配、中间人设备。</li>
+<li>得到任何 HTTP 状态码 → 前三层已经打通。</li>
+<li>AccessDenied / 403 → 第⑤层：IAM、终端节点策略、资源策略（如桶策略）。</li>
+</ul>
+<div class="pitfalls">
+<ol type="1">
+<li><strong>nslookup 成功 ≠ 能连上。</strong> DNS 只回答“地址是什么”，不保证这个地址的 443 端口放行。</li>
+<li><strong>S3 正常 ≠ 其他 AWS 服务正常。</strong> S3 常走网关终端节点（路由层面），SSM 走接口终端节点（网卡 + 安全组），两条路径毫不相干。</li>
+<li><strong>AccessDenied 不是网络问题。</strong> 能收到 AccessDenied，说明网络、TLS 都通了；此时放宽安全组只会扩大风险。</li>
+</ol>
+</div>
+<div class="opener">
+<p><span class="kicker">二 · VPC 里的 DNS</span></p>
+<h1 id="谁在回答-dns同一个名字为何有两个答案">谁在回答 DNS？同一个名字为何有两个答案？</h1>
+<p><span class="subtitle">每个 VPC 都自带一台 DNS 服务器：Route 53 Resolver。它按固定顺序查找，所以同一个域名在 VPC 内外可以得到不同的答案。</span></p>
+</div>
+<h2 id="route-53-resolver-与两个-vpc-属性">Route 53 Resolver 与两个 VPC 属性</h2>
+<p>VPC 内的实例默认把 DNS 查询发给 <strong>Route 53 Resolver</strong>，地址是 VPC 主网段的基地址 +2（例如 10.42.0.2），也可以用固定地址 169.254.169.253。它是否工作、给不给实例分配公共 DNS 主机名，由两个 VPC 属性控制：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableDnsSupport</code></td>
+<td>Resolver 是否为该 VPC 提供解析</td>
+<td>默认 VPC 与新建 VPC 均为 true</td>
+</tr>
+<tr>
+<td><code>enableDnsHostnames</code></td>
+<td>是否为有公网 IP 的实例分配公共 DNS 主机名</td>
+<td>默认 VPC 为 true；新建 VPC 为 false</td>
+</tr>
+</tbody>
+</table>
+<p>接口终端节点的<strong>私有 DNS 要求这两个属性同时为 true</strong>——这是最常被遗漏的前提。本书账户的默认 VPC 两者都已开启：</p>
+<figure>
+<img src="screenshots/ep-03-vpc-dns.jpg" class="shot" alt="图 5-2｜默认 VPC 的详情：DNS hostnames 与 DNS resolution 均为 Enabled（us-east-1 实拍，同第 03 讲）" />
+<figcaption aria-hidden="true">图 5-2｜默认 VPC 的详情：DNS hostnames 与 DNS resolution 均为 Enabled（us-east-1 实拍，同第 03 讲）</figcaption>
+</figure>
+<div class="code console keep"><div class="code-title"><span>aws ec2 describe-vpc-attribute（默认 VPC，2026-11-17 实测）</span><span class="lang">终端</span></div><pre class="hl"><code>ENABLEDNSSUPPORT    True
+ENABLEDNSHOSTNAMES  True</code></pre></div>
+<figure>
+<img src="figures/vpc-dns.svg" alt="图 5-3｜Resolver 的查找顺序：私有托管区优先于公共 DNS，所以私有 DNS 可以“覆盖”公共服务域名" />
+<figcaption aria-hidden="true">图 5-3｜Resolver 的查找顺序：私有托管区优先于公共 DNS，所以私有 DNS 可以“覆盖”公共服务域名</figcaption>
+</figure>
+<p>关于 Resolver，还有三点在排障时很有用：</p>
+<ul>
+<li><strong>安全组管不到发往 Resolver 的 DNS。</strong> 要过滤 DNS 查询，用 Route 53 Resolver DNS Firewall；要记录查询，用 Resolver 查询日志。</li>
+<li><strong>有速率上限。</strong> 每块网卡发往 Resolver 的 DNS 查询有每秒包数上限（1024 个），高并发且不缓存的应用可能被限速，表现为间歇性解析失败。</li>
+<li><strong>自定义 DHCP 选项会绕开它。</strong> 如果 VPC 的 DHCP 选项集把 <code>domain-name-servers</code> 改成了自建 DNS，实例就不再询问 Resolver，私有托管区和终端节点私有 DNS 都可能“失效”——除非自建 DNS 把相应域名转发回 Resolver。</li>
+</ul>
+<div class="example" data-title="例题 5-1｜同一个域名，为什么在笔记本和 VPC 里解析结果不同？"><div class="box-title">例题 5-1｜同一个域名，为什么在笔记本和 VPC 里解析结果不同？</div>
+<p>在笔记本上解析 <code>ssm.us-east-1.amazonaws.com</code> 得到公网地址；在实验 VPC 的 Lambda 中解析同一个名字，得到 10.42.1.x。哪个是“对”的？</p>
+<div class="steps">
+<ol type="1">
+<li><strong>找出谁在回答。</strong> 笔记本问的是运营商或公司的 DNS，最终由公共 DNS 回答；Lambda 问的是本 VPC 的 Route 53 Resolver。</li>
+<li><strong>按 Resolver 的顺序查找。</strong> 实验 VPC 中有一个开启了私有 DNS 的 SSM 接口终端节点，AWS 为它创建了一个<strong>隐藏的、AWS 托管的私有托管区</strong>，其中 <code>ssm.us-east-1.amazonaws.com</code> 指向终端节点网卡的私有 IP。私有托管区优先，于是返回 10.42.1.x。</li>
+<li><strong>结论。</strong> 两个答案都“对”：这就是分割视界（split-horizon）DNS。应用代码不用改域名，流量就自动走终端节点。</li>
+</ol>
+</div>
+<div class="answer">
+<p>同名不同答，取决于谁在回答。判断“流量会走哪里”时，一定要在<strong>发起请求的那台机器上</strong>解析，而不是在自己的电脑上解析。</p>
+</div>
+</div>
+<div class="opener">
+<p><span class="kicker">三 · 两类终端节点</span></p>
+<h1 id="网关终端节点和接口终端节点有什么本质区别">网关终端节点和接口终端节点有什么本质区别？</h1>
+<p><span class="subtitle">网关终端节点改的是路由表；接口终端节点在子网里放了一块网卡，再用 DNS 把流量引过去。</span></p>
+</div>
+<h2 id="两种机制">两种机制</h2>
+<figure>
+<img src="figures/gw-vs-if.svg" alt="图 5-4｜左：网关终端节点通过路由表中的前缀列表路由生效，不改 DNS；右：接口终端节点通过私有 DNS 把服务域名解析到子网内的网卡，流量要通过两端安全组" />
+<figcaption aria-hidden="true">图 5-4｜左：网关终端节点通过路由表中的前缀列表路由生效，不改 DNS；右：接口终端节点通过私有 DNS 把服务域名解析到子网内的网卡，流量要通过两端安全组</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>对比项</th>
+<th>网关终端节点</th>
+<th>接口终端节点（PrivateLink）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>支持的服务</td>
+<td>只有 S3 与 DynamoDB</td>
+<td>数百种 AWS 服务（本书账户 us-east-1 中共 641 个终端节点服务）</td>
+</tr>
+<tr>
+<td>在 VPC 里的形态</td>
+<td>路由表里的一条前缀列表路由</td>
+<td>每个 AZ 一块网卡（ENI），有私有 IP</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>不变，仍解析为公网地址</td>
+<td>可开启私有 DNS，服务域名解析为网卡私有 IP</td>
+</tr>
+<tr>
+<td>安全组</td>
+<td>没有（客户端出站规则仍要放行）</td>
+<td>网卡上有安全组，入站需放行 443</td>
+</tr>
+<tr>
+<td>从本地数据中心访问</td>
+<td>不能</td>
+<td>可以（经 VPN / Direct Connect）</td>
+</tr>
+<tr>
+<td>费用</td>
+<td>不收终端节点费</td>
+<td>每个 AZ 每小时 + 每 GB 处理费</td>
+</tr>
+</tbody>
+</table>
+<p>S3 同时提供两种终端节点：同一个服务名 <code>com.amazonaws.us-east-1.s3</code>，在控制台里出现两次（图 5-6）。VPC 内的访问优先用免费的网关终端节点；需要从本地数据中心、经 VPN 或 Direct Connect 私网访问 S3 时，才使用 S3 接口终端节点。</p>
+<figure>
+<img src="screenshots/ep-01-create-types.jpg" class="shot" alt="图 5-5｜创建终端节点时选择类别：AWS 服务、PrivateLink 合作伙伴服务、EC2 Instance Connect Endpoint、资源（Resources）、服务网络（VPC Lattice）等；页面还提供跨区域终端节点选项（实拍，未创建）" />
+<figcaption aria-hidden="true">图 5-5｜创建终端节点时选择类别：AWS 服务、PrivateLink 合作伙伴服务、EC2 Instance Connect Endpoint、资源（Resources）、服务网络（VPC Lattice）等；页面还提供跨区域终端节点选项（实拍，未创建）</figcaption>
+</figure>
+<figure>
+<img src="screenshots/ep-02-s3-services.png" class="shot" alt="图 5-6｜按 us-east-1.s3 筛选服务：S3 同时有 Gateway 与 Interface 两种类型，另有 S3 Express（Gateway）、S3 Tables、S3 Vectors 等（实拍）" />
+<figcaption aria-hidden="true">图 5-6｜按 us-east-1.s3 筛选服务：S3 同时有 Gateway 与 Interface 两种类型，另有 S3 Express（Gateway）、S3 Tables、S3 Vectors 等（实拍）</figcaption>
+</figure>
+<div class="code console keep"><div class="code-title"><span>aws ec2 describe-vpc-endpoint-services（us-east-1，2026-11-17 实测）</span><span class="lang">终端</span></div><pre class="hl"><code>641                                                         ← 可用的终端节点服务总数
+com.amazonaws.us-east-1.s3   Gateway    PrivateDns=None                          AZ=6
+com.amazonaws.us-east-1.s3   Interface  PrivateDns=*.s3.us-east-1.amazonaws.com  AZ=6
+com.amazonaws.us-east-1.ssm  Interface  PrivateDns=ssm.us-east-1.amazonaws.com   AZ=6</code></pre></div>
+<h2 id="终端节点策略额外的一道上限">终端节点策略：额外的一道“上限”</h2>
+<p>两类终端节点都可以附加<strong>终端节点策略</strong>。它像一张“通行证上限”：请求同时满足身份策略、资源策略<strong>和</strong>终端节点策略时才被允许。默认策略允许全部操作；它<strong>不会授予</strong>身份原本没有的权限。实验中的 <code>restrict_endpoint_policy = true</code> 会把 SSM 终端节点限制为只能 <code>GetParameter</code> 本实验路径下的参数。</p>
+<h2 id="生产中的放置与费用">生产中的放置与费用</h2>
+<p>一个接口终端节点只在一个 AZ 有网卡时，其他 AZ 的客户端也会被解析到这块网卡上——一旦这个 AZ 出问题，所有 AZ 的客户端都失去对该服务的访问。AWS 建议生产环境至少放在两个 AZ，并通过区域 DNS 名访问。代价是费用随“终端节点数 × AZ 数”线性增长：一个 VPC 若为 SSM、SSM Messages、EC2 Messages、Logs、ECR、STS 等十来个服务各建双 AZ 终端节点，每月固定费用就相当可观。常见的折中是在共享网络账户中集中部署终端节点，再通过 Transit Gateway 与 Resolver 规则供多个 VPC 使用（第 17 讲）。</p>
+<div class="opener">
+<p><span class="kicker">四 · 实操</span></p>
+<h1 id="逐层取证一次只改一个变量">逐层取证，一次只改一个变量</h1>
+<p><span class="subtitle">先在本地把五道门走一遍，再到一个没有 NAT 的 VPC 里，用一条安全组规则制造并修复故障。</span></p>
+</div>
+<div class="lab" data-title="实验 5-1｜layers：本地逐层探测 AWS 端点（零费用）"><div class="box-title">实验 5-1｜layers：本地逐层探测 AWS 端点（零费用）</div>
+<div class="labmeta"><div><b>目标</b>亲眼看到五道门逐层通过（或在哪一层停下）</div><div><b>时长</b>15 分钟</div><div><b>费用</b>0 元（一个对不存在参数的只读请求）</div><div><b>工具</b>Python 3.11+；API 层用 boto3，缺失时回退到 AWS CLI</div></div>
+<p><code>labs/01-layers/layers.py</code> 依次执行：DNS 解析 → TCP 443 建连 → TLS 握手（校验证书主机名）→ 一个<strong>未签名</strong>的 HTTPS 请求 → 一个签名的 API 调用。任何一层失败立即停止。下面是本书在笔记本上运行的真实输出：</p>
+<div class="code console keep"><div class="code-title"><span>python layers.py ssm.us-east-1.amazonaws.com --api ssm（2026-11-17 实测）</span><span class="lang">终端</span></div><pre class="hl"><code>  ✓ DNS  ssm.us-east-1.amazonaws.com → 100.55.128.217（公网地址，138 ms）
+  ✓ TCP  100.55.128.217:443 建连成功（241 ms）
+  ✓ TLS  TLSv1.3，证书 SAN 含 [&#39;ssm.us-east-1.amazonaws.com&#39;, &#39;*.ssm.us-east-1.api.aws&#39;]（517 ms）
+  ✓ HTTP 未签名请求得到 HTTP 400 Bad Request（799 ms）——服务已响应
+  ✓ API  ParameterNotFound（已到达服务并通过授权，AWS CLI）（8714 ms）</code></pre></div>
+<div class="code console keep"><div class="code-title"><span>另外两次运行（实测）</span><span class="lang">终端</span></div><pre class="hl"><code><span class="gp">$ </span>python layers.py s3.us-east-1.amazonaws.com
+  ✓ DNS  s3.us-east-1.amazonaws.com → 16.15.161.102, 16.15.212.249, 16.15.236.128, 16.15.246.145（公网地址，142 ms）
+  ✓ TCP  16.15.161.102:443 建连成功（230 ms）
+  ✓ TLS  TLSv1.3，证书 SAN 含 [&#39;s3.amazonaws.com&#39;, &#39;*.s3.amazonaws.com&#39;]（507 ms）
+  ✓ HTTP 未签名请求得到 HTTP 307 Temporary Redirect（696 ms）——服务已响应
+<span class="gp">$ </span>python layers.py ssm.us-east-1.amazonaws.local
+  ✗ DNS  解析失败：[Errno 11001] getaddrinfo failed</code></pre></div>
+<p>读这些输出时注意两点：HTTP 400 和 307 都是“好消息”——服务已经回应，说明前三层全部打通；<code>ParameterNotFound</code> 也是好消息——签名通过、授权通过，只是参数不存在。</p>
+</div>
+<div class="lab" data-title="实验 5-2｜Terraform：没有 NAT 的终端节点实验"><div class="box-title">实验 5-2｜Terraform：没有 NAT 的终端节点实验</div>
+<div class="labmeta"><div><b>目标</b>部署图 5-7 的拓扑，默认处于故障态</div><div><b>时长</b>30 分钟</div><div><b>费用</b>接口终端节点约 0.01 美元/小时/AZ + 流量；其余可忽略</div><div><b>权限</b>VPC、Lambda、IAM、S3、SSM 的创建与删除</div></div>
+<figure>
+<img src="figures/lab-topology.svg" alt="图 5-7｜实验拓扑：Lambda 在没有 NAT、没有 IGW 的私有子网中，经网关终端节点读 S3、经接口终端节点读 Parameter Store" />
+<figcaption aria-hidden="true">图 5-7｜实验拓扑：Lambda 在没有 NAT、没有 IGW 的私有子网中，经网关终端节点读 S3、经接口终端节点读 Parameter Store</figcaption>
+</figure>
+<p><code>labs/02-endpoint-lab</code> 共创建 19 个资源。Lambda 的部署包就是实验 5-1 的 <code>layers.py</code>，所以它在 VPC 内报告的五层结果，和你在笔记本上看到的格式完全一致。关键代码：</p>
+<div class="code"><div class="code-title"><span>labs/02-endpoint-lab/main.tf（节选）</span><span class="lang">HCL</span></div><pre class="hl"><code><span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_endpoint&quot;</span><span class="w"> </span><span class="nv">&quot;s3&quot;</span><span class="w"> </span><span class="p">{</span><span class="c1">                 # 网关：只改路由表</span>
+<span class="w">  </span><span class="na">vpc_id</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_vpc.lab.id</span>
+<span class="w">  </span><span class="na">service_name</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;com.amazonaws.${var.region}.s3&quot;</span>
+<span class="w">  </span><span class="na">vpc_endpoint_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Gateway&quot;</span>
+<span class="w">  </span><span class="na">route_table_ids</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">aws_route_table.private.id</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_endpoint&quot;</span><span class="w"> </span><span class="nv">&quot;ssm&quot;</span><span class="w"> </span><span class="p">{</span><span class="c1">                # 接口：网卡 + 安全组 + 私有 DNS</span>
+<span class="w">  </span><span class="na">vpc_id</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_vpc.lab.id</span>
+<span class="w">  </span><span class="na">service_name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;com.amazonaws.${var.region}.ssm&quot;</span>
+<span class="w">  </span><span class="na">vpc_endpoint_type</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Interface&quot;</span>
+<span class="w">  </span><span class="na">subnet_ids</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">aws_subnet.private.id</span><span class="p">]</span>
+<span class="w">  </span><span class="na">security_group_ids</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">aws_security_group.endpoint.id</span><span class="p">]</span>
+<span class="w">  </span><span class="na">private_dns_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="p">}</span>
+
+<span class="c1"># Lambda 出站：到终端节点 SG 的 443，以及到 S3 前缀列表的 443</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_security_group_egress_rule&quot;</span><span class="w"> </span><span class="nv">&quot;lambda_to_s3&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">security_group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_security_group.lambda.id</span>
+<span class="w">  </span><span class="na">prefix_list_id</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_vpc_endpoint.s3.prefix_list_id</span>
+<span class="w">  </span><span class="na">ip_protocol</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;tcp&quot;</span>
+<span class="w">  </span><span class="na">from_port</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="m">443</span>
+<span class="w">  </span><span class="na">to_port</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="m">443</span>
+<span class="p">}</span>
+
+<span class="c1"># 唯一的实验变量：终端节点网卡是否接受来自 Lambda SG 的 443</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_security_group_ingress_rule&quot;</span><span class="w"> </span><span class="nv">&quot;endpoint_from_lambda&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">count</span><span class="w">                        </span><span class="o">=</span><span class="w"> </span><span class="nv">var.allow_https</span><span class="w"> </span><span class="p">?</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="m">0</span>
+<span class="w">  </span><span class="na">security_group_id</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_security_group.endpoint.id</span>
+<span class="w">  </span><span class="na">referenced_security_group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_security_group.lambda.id</span>
+<span class="w">  </span><span class="na">ip_protocol</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;tcp&quot;</span>
+<span class="w">  </span><span class="na">from_port</span><span class="w">                    </span><span class="o">=</span><span class="w"> </span><span class="m">443</span>
+<span class="w">  </span><span class="na">to_port</span><span class="w">                      </span><span class="o">=</span><span class="w"> </span><span class="m">443</span>
+<span class="p">}</span></code></pre></div>
+<div class="code console keep"><div class="code-title"><span>在 labs/02-endpoint-lab 中执行（本书实测输出）</span><span class="lang">终端</span></div><pre class="hl"><code><span class="gp">$ </span>terraform test
+  run &quot;fault_state_by_default&quot;... pass
+  run &quot;repair_adds_exactly_one_rule&quot;... pass
+  run &quot;lambda_is_private_and_least_privilege&quot;... pass
+  run &quot;endpoint_policy_is_optional&quot;... pass
+Success! 4 passed, 0 failed.
+<span class="gp">$ </span>terraform plan
+Plan: 19 to add, 0 to change, 0 to destroy.</code></pre></div>
+</div>
+<div class="lab" data-title="实验 5-3｜故障与修复：同一个探针，前后对照"><div class="box-title">实验 5-3｜故障与修复：同一个探针，前后对照</div>
+<div class="labmeta"><div><b>目标</b>观察 DNS 通而 TCP 不通，再修复</div><div><b>时长</b>30 分钟</div><div><b>费用</b>同实验 5-2</div><div><b>前提</b>实验 5-2 已 apply（allow_https = false）</div></div>
+<ol type="1">
+<li><code>aws lambda invoke --function-name a05-endpoint-probe --cli-binary-format raw-in-base64-out --payload '{"mode":"dns"}' dns.json</code>，再分别用 <code>"s3"</code>、<code>"ssm"</code> 调用。注意：invoke 命令成功只代表调用被受理，结果要打开 JSON 看 <code>ok</code> 与 <code>steps</code>。</li>
+<li><code>terraform apply -var allow_https=true</code>，plan 中应<strong>只有一条</strong>入站规则被新增。</li>
+<li>再次用 <code>"ssm"</code> 调用，比较前后两次的 <code>steps</code>。</li>
+<li><code>terraform destroy</code>，再确认终端节点、Lambda、桶与参数都已删除。</li>
+</ol>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>探针</th>
+<th>修复前（预期）</th>
+<th>修复后（预期）</th>
+<th>能说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dns</td>
+<td>✓ 解析为 10.42.1.x</td>
+<td>同左</td>
+<td>私有 DNS 正常；不说明 443 放行</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>✓ 五层通过，读到 A05-S3-GATEWAY-OK</td>
+<td>同左</td>
+<td>前缀列表路由与 IAM 都正确</td>
+</tr>
+<tr>
+<td>ssm</td>
+<td>✓ DNS，✗ TCP 超时</td>
+<td>✓ 五层通过，读到 A05-SSM-INTERFACE-OK</td>
+<td>唯一差异就是终端节点 SG 的 443</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="warn">
+<p>表中“预期”是按机制推导的结果，供实验时对照；本书全程只读，没有在实验账户中部署这些资源。如果你的结果与预期不同，先看 Lambda 日志里 <code>steps</code> 停在哪一层，再按图 5-1 的对应关系排查，不要直接写成“通过”。</p>
+</div>
+<div class="opener">
+<p><span class="kicker">五 · 故障分析</span></p>
+<h1 id="超时拒绝403各查什么">超时、拒绝、403，各查什么？</h1>
+<p><span class="subtitle">按错误类型定位层次，再在该层里找唯一的变化。</span></p>
+</div>
+<div class="example" data-title="例题 5-2｜情境导入：DNS 已是私网地址，SSM 为什么超时？"><div class="box-title">例题 5-2｜情境导入：DNS 已是私网地址，SSM 为什么超时？</div>
+<p>已知：私有子网，无 NAT；<code>ssm.us-east-1.amazonaws.com</code> 解析为 10.42.1.x；S3 读取成功；SSM 调用超时。只允许做一处最小修改。</p>
+<div class="steps">
+<ol type="1">
+<li><strong>定层。</strong> 超时 → 第②层（网络）。DNS 已经给出私网地址，第①层通过；IAM 不会导致超时，第⑤层暂不考虑。</li>
+<li><strong>缩小范围。</strong> 目标地址 10.42.1.x 在 VPC 内，路由是 local，没有问题；同一子网内也不经过 NACL。剩下两端安全组：Lambda 的出站和终端节点网卡的入站。</li>
+<li><strong>逐一核对。</strong> Lambda SG 出站允许 443 → 终端节点 SG；终端节点 SG <strong>没有任何入站规则</strong>。</li>
+<li><strong>最小修复。</strong> 在终端节点 SG 上增加一条入站规则：TCP 443，来源为 Lambda SG。不要开放 0.0.0.0/0。</li>
+<li><strong>复验。</strong> 用同一个探针、同一个 payload 再调用一次，五层全部通过。</li>
+</ol>
+</div>
+<div class="answer">
+<p>根因是终端节点网卡的安全组没有放行 443。S3 正常不能用来排除这个问题，因为 S3 走的是网关终端节点（路由层面，没有安全组可言）。</p>
+</div>
+</div>
+<div class="fault" data-title="故障 1｜开了私有 DNS，解析出来却还是公网地址"><div class="box-title">故障 1｜开了私有 DNS，解析出来却还是公网地址</div>
+<dl>
+<dt>现象</dt>
+<dd>
+接口终端节点显示 <code>private_dns_enabled = true</code>，但子网内解析服务域名得到公网地址，调用超时（没有 NAT）。
+</dd>
+<dt>根因</dt>
+<dd>
+VPC 的 <code>enableDnsHostnames</code> 或 <code>enableDnsSupport</code> 为 false；或者 DHCP 选项集把 DNS 指向了自建服务器，查询根本没有到达 Route 53 Resolver。
+</dd>
+<dt>修复</dt>
+<dd>
+开启两个 DNS 属性；自建 DNS 场景下把 <code>amazonaws.com</code> 相关域名条件转发给 Resolver（第 17 讲的 Resolver 入站终端节点）。
+</dd>
+</dl>
+</div>
+<div class="fault" data-title="故障 2｜网络修好了，又出现 AccessDeniedException"><div class="box-title">故障 2｜网络修好了，又出现 AccessDeniedException</div>
+<dl>
+<dt>现象</dt>
+<dd>
+终端节点 SG 放行 443 后，调用不再超时，但返回 AccessDeniedException。
+</dd>
+<dt>根因</dt>
+<dd>
+已经到达第⑤层：执行角色缺少 <code>ssm:GetParameter</code>，或终端节点策略没有放行该参数路径。
+</dd>
+<dt>修复</dt>
+<dd>
+检查身份策略与终端节点策略的交集；<strong>不要</strong>为了“试试看”放开安全组或改成 <code>*</code> 权限。
+</dd>
+</dl>
+</div>
+<div class="fault" data-title="故障 3｜S3 走网关终端节点后，桶策略把自己人挡在了门外"><div class="box-title">故障 3｜S3 走网关终端节点后，桶策略把自己人挡在了门外</div>
+<dl>
+<dt>现象</dt>
+<dd>
+桶策略用 <code>aws:SourceIp</code> 只允许公司公网出口地址访问。业务迁到私有子网、改走网关终端节点后，读取全部 403。
+</dd>
+<dt>根因</dt>
+<dd>
+经终端节点到达 S3 的请求，源地址是 VPC 私有 IP，<code>aws:SourceIp</code> 条件不再匹配。
+</dd>
+<dt>修复</dt>
+<dd>
+改用 <code>aws:SourceVpce</code>（指定终端节点）或 <code>aws:SourceVpc</code> 条件；同时保留对必要公网来源的放行。
+</dd>
+</dl>
+</div>
+<div class="fault" data-title="故障 4｜某个 AZ 故障时，所有 AZ 的函数都调不通 SSM"><div class="box-title">故障 4｜某个 AZ 故障时，所有 AZ 的函数都调不通 SSM</div>
+<dl>
+<dt>现象</dt>
+<dd>
+us-east-1a 出现故障期间，部署在 1b、1c 的函数调用 SSM 也全部超时。
+</dd>
+<dt>根因</dt>
+<dd>
+SSM 接口终端节点只在 1a 有网卡；私有 DNS 把所有 AZ 的请求都解析到这块网卡上。
+</dd>
+<dt>修复</dt>
+<dd>
+在至少两个 AZ 部署终端节点网卡，并让工作负载与之同 AZ 分布；把这类“依赖的单 AZ 资源”纳入第 02 讲的故障域检查。
+</dd>
+</dl>
+</div>
+<div class="opener">
+<p><span class="kicker">课堂巩固 · 自测</span></p>
+<h1 id="练一练你能先判断哪一层吗">练一练：你能先判断“哪一层”吗？</h1>
+<p><span class="subtitle">每道题先写出你认为失败的层次，再看解析。</span></p>
+</div>
+<h2 id="随堂练习">随堂练习</h2>
+<div class="exercise" data-title="练习 1｜路由与 IAM">
+<p>私有路由表只有 <code>local</code>，没有任何终端节点。执行角色有 <code>s3:GetObject</code> 权限。Lambda 能读取 S3 对象吗？会出现什么现象？</p>
+</div>
+<div class="exercise" data-title="练习 2｜DNS 证明了什么">
+<p>在子网内 <code>nslookup ssm.us-east-1.amazonaws.com</code> 返回 10.42.1.25。能否据此说明 SSM 调用一定成功？</p>
+</div>
+<div class="exercise" data-title="练习 3｜最小修复">
+<p>Lambda SG 出站允许 443 → 终端节点 SG；终端节点 SG 没有入站规则。你只改一处，改哪里、来源写什么？</p>
+</div>
+<div class="exercise" data-title="练习 4｜错误类型">
+<p>修复后调用返回 <code>AccessDeniedException</code>。下一步应该检查什么？是否应该把终端节点 SG 改成允许所有端口？</p>
+</div>
+<div class="exercise" data-title="练习 5｜选型">
+<p>一个 VPC 只需要访问 S3 和 DynamoDB，团队计划为二者各建一个接口终端节点。你会给出什么建议？为什么？</p>
+</div>
+<div class="exercise" data-title="练习 6｜证据边界">
+<p><code>terraform apply</code> 成功、终端节点状态为 available。能否写“SSM 私网访问已验证”？</p>
+</div>
+<h2 id="参考答案与解析">参考答案与解析</h2>
+<div class="solution" data-title="1">
+<p>不能。没有到 S3 的路由（无 NAT、无网关终端节点），请求在第②层就无路可走，表现为超时。IAM 允许不等于网络可达。</p>
+</div>
+<div class="solution" data-title="2">
+<p>不能。DNS 只证明第①层；第②层还要看客户端出站、终端节点 SG 入站与 NACL，第⑤层还要看身份策略和终端节点策略。</p>
+</div>
+<div class="solution" data-title="3">
+<p>只改终端节点 SG：入站 TCP 443，来源为 Lambda 的安全组。不需要、也不应该开放 0.0.0.0/0。</p>
+</div>
+<div class="solution" data-title="4">
+<p>检查执行角色的身份策略、终端节点策略以及（如有）资源策略。AccessDenied 说明网络已经通了，放开安全组只会扩大攻击面而无济于事。</p>
+</div>
+<div class="solution" data-title="5">
+<p>改用网关终端节点：S3 与 DynamoDB 都支持，且不收终端节点费，也没有需要维护的网卡与安全组。只有需要从本地数据中心私网访问时才考虑接口终端节点。</p>
+</div>
+<div class="solution" data-title="6">
+<p>不能。apply 成功只说明资源被创建；必须在 VPC 内用探针实际调用并看到 API 层通过，才能写“已验证”。</p>
+</div>
+<h2 class="nonum" id="这一讲你应该记住">这一讲，你应该记住</h2>
+<div class="summary">
+<div class="card" data-tag="分层">
+<p><strong>DNS → 网络 → TLS → HTTP → 授权</strong></p>
+<p>超时查网络，403 查权限。</p>
+</div>
+<div class="card" data-tag="DNS">
+<p><strong>Resolver 在 VPC+2；私有托管区优先</strong></p>
+<p>私有 DNS 需要两个 DNS 属性都为 true。</p>
+</div>
+<div class="card" data-tag="网关终端节点">
+<p><strong>改路由，不改 DNS；只有 S3 / DynamoDB</strong></p>
+<p>免费、无网卡、无安全组。</p>
+</div>
+<div class="card" data-tag="接口终端节点">
+<p><strong>网卡 + 私有 DNS + 安全组 443</strong></p>
+<p>按 AZ 计费；生产至少两个 AZ。</p>
+</div>
+</div>
+<section id="参考资料" class="nonum refs">
+<h2 class="nonum">参考资料</h2>
+<p><span class="small">截图说明：图 5-2、5-5、5-6 摄于 2026-11-17，us-east-1；账户 ID 已替换为 111122223333；全部操作只读，未创建终端节点。</span></p>
+<ol type="1">
+<li>What is Route 53 Resolver?（VPC+2、169.254.169.253、查找顺序）. <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" class="uri">https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html</a></li>
+<li>DNS attributes for your VPC. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.html</a></li>
+<li>Access AWS services through AWS PrivateLink（私有 DNS、隐藏私有托管区、多 AZ 建议）. <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html" class="uri">https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html</a></li>
+<li>Gateway endpoints for Amazon S3（前缀列表路由、aws:SourceVpce）. <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html" class="uri">https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html</a></li>
+<li>Control access to VPC endpoints using endpoint policies. <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html" class="uri">https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html</a></li>
+<li>AWS PrivateLink pricing. <a href="https://aws.amazon.com/privatelink/pricing/" class="uri">https://aws.amazon.com/privatelink/pricing/</a></li>
+<li>Connecting Lambda functions to your VPC. <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html" class="uri">https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html</a></li>
+<li>Terraform：aws_vpc_endpoint、aws_lambda_function、aws_vpc_security_group_ingress_rule（provider 6.73.0）. <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs" class="uri">https://registry.terraform.io/providers/hashicorp/aws/latest/docs</a></li>
+</ol>
+</section>
+
+</body></html>
