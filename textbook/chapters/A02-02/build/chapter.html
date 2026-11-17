@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>A02-02 安全组：规则写对了，为什么不通？</title>
+<meta name="author" content="AWS CloudOps 工程教材编写组">
+<meta name="description" content="安全组只有“允许”，多个安全组取并集，引用安全组匹配的是成员网卡，回包靠连接跟踪——四条机制讲透，排障就有了方向。">
+<style>
+/* =====================================================================
+   AWS CloudOps 工程教材 · 版式系统
+   参照《高中物理·加速度》样章：三色顶栏、讲次眉题、问题式大标题、
+   情境导入、编号小节、公式框、图卡、例题框、练习卡、要点卡。
+   由 tools/build.py 注入到 build/chapter.html，Chrome headless 打印为 PDF。
+   ===================================================================== */
+:root {
+  --navy: #17384f; --navy2: #1d3b53; --teal: #1a8a8f; --teal-d: #12676b;
+  --teal-l: #e8f4f4; --teal-xl: #f2f8f8; --orange: #e0954a; --orange-d: #a8621f;
+  --orange-l: #fdf3e6; --ink: #22313d; --muted: #5d6d7a; --faint: #8796a3;
+  --line: #d9e3ea; --panel: #f5f8fa; --panel2: #eef4f7; --red: #c0504d;
+  --red-l: #fbefee; --green: #2e7d55; --green-l: #ecf6f0;
+  --mono: "Cascadia Mono", "Consolas", "Noto Sans SC", monospace;
+  --sans: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --serif: "Noto Serif SC", "Times New Roman", serif;
+}
+@page {
+  size: A4; margin: 22mm 17mm 17mm 17mm;
+  @top-left-corner { content: ""; background: linear-gradient(#1d3b53,#1d3b53) top/100% 1.8mm no-repeat; }
+  @top-right-corner { content: ""; background: linear-gradient(#e0954a,#e0954a) top/100% 1.8mm no-repeat; }
+  @bottom-left { content: "AWS CloudOps 工程教材 · 2026 修订版"; font: 400 6.8pt var(--sans); color: #8796a3; vertical-align: top; padding-top: 3mm; border-top: .5pt solid #e1e8ee; }
+  @bottom-right { content: counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero); font: 500 6.8pt var(--sans); color: #8796a3; vertical-align: top; padding-top: 3mm; border-top: .5pt solid #e1e8ee; }
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: var(--sans); font-size: 9.8pt; line-height: 1.74; color: var(--ink);
+  margin: 0; text-align: left; line-break: strict;
+  font-variant-east-asian: proportional-width; hanging-punctuation: allow-end;
+  counter-reset: h2;
+}
+p { margin: 0 0 6.5pt; orphans: 2; widows: 2; }
+strong { color: var(--navy); font-weight: 700; }
+em { font-style: normal; color: var(--teal-d); font-weight: 500; }
+a { color: var(--teal-d); text-decoration: none; }
+code { font-family: var(--mono); font-size: .88em; background: #eef3f6; color: #1d4560; padding: .5pt 3pt; border-radius: 3pt; word-break: normal; overflow-wrap: break-word; }
+sub, sup { line-height: 0; }
+hr { border: 0; border-top: .6pt solid var(--line); margin: 12pt 0; }
+
+/* ---------- 章首页 ---------- */
+.cover { break-after: page; }
+.cover .kicker { margin-top: 2mm; }
+.cover h1 { font-size: 27pt; margin: 4pt 0 6pt; }
+.cover .subtitle { font-size: 12pt; }
+.cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 12pt 0 10pt; }
+.cover-meta > div { background: var(--panel); border: .6pt solid var(--line); border-radius: 7pt; padding: 6pt 8pt; font-size: 8.4pt; line-height: 1.45; color: var(--muted); }
+.cover-meta b { display: block; color: var(--navy); font-size: 9.6pt; margin-top: 1pt; }
+
+/* ---------- 讲次眉题 + 问题式标题 ---------- */
+.opener { break-before: auto; break-inside: avoid; break-after: avoid; margin: 22pt 0 8pt; padding-top: 12pt; border-top: 1.4pt solid #e1e8ee; }
+.opener + * { break-before: avoid; }
+.opener.newpage { break-before: page; border-top: 0; padding-top: 0; margin-top: 0; }
+.opener.nobreak { border-top: 0; padding-top: 0; margin-top: 0; }
+.kicker { font-size: 7.8pt; font-weight: 700; letter-spacing: .22em; color: var(--teal); margin: 0 0 3pt; text-align: left; }
+h1 { font-size: 21pt; line-height: 1.32; font-weight: 800; color: var(--navy); margin: 2pt 0 4pt; letter-spacing: .01em; text-align: left; break-after: avoid; }
+.subtitle { font-size: 11pt; color: var(--muted); margin: 0 0 10pt; text-align: left; line-height: 1.6; }
+
+/* ---------- 编号小节 ---------- */
+h2 {
+  counter-increment: h2; font-size: 13.6pt; font-weight: 800; color: var(--navy);
+  margin: 15pt 0 7pt; padding-left: 9pt; border-left: 3.2pt solid var(--teal);
+  line-height: 1.3; break-after: avoid; text-align: left;
+}
+h2::before { content: counter(h2, decimal-leading-zero); color: var(--navy); margin-right: 6pt; }
+h2::after { content: none; }
+h2 .sep, h2::before { font-variant-numeric: tabular-nums; }
+h2.nonum { counter-increment: none; } h2.nonum::before { content: none; }
+h3 { font-size: 11pt; font-weight: 700; color: var(--navy); margin: 11pt 0 4pt; break-after: avoid; text-align: left; }
+h3::before { content: ""; display: inline-block; width: 5pt; height: 5pt; background: var(--orange); border-radius: 1.2pt; margin: 0 6pt 1.4pt 0; vertical-align: middle; }
+h4 { font-size: 9.8pt; font-weight: 700; color: var(--teal-d); margin: 8pt 0 3pt; break-after: avoid; }
+
+ul, ol { margin: 0 0 7pt; padding-left: 15pt; }
+li { margin: 1.5pt 0; }
+li > p { margin: 0 0 2pt; }
+ul li::marker { color: var(--teal); }
+ol li::marker { color: var(--teal-d); font-weight: 700; }
+
+/* ---------- 提示框族 ---------- */
+.scenario, .tip, .note, .warn, .key, .think, .cost, .safety, .answer, .why, .misc {
+  border-radius: 0 7pt 7pt 0; padding: 7pt 11pt 6pt; margin: 8pt 0 10pt; break-inside: avoid;
+  border-left: 3.2pt solid var(--teal); background: var(--teal-xl);
+}
+.scenario > :last-child, .tip > :last-child, .note > :last-child, .warn > :last-child, .key > :last-child,
+.think > :last-child, .cost > :last-child, .safety > :last-child, .answer > :last-child, .why > :last-child, .misc > :last-child { margin-bottom: 0; }
+.scenario::before, .tip::before, .note::before, .warn::before, .key::before, .think::before,
+.cost::before, .safety::before, .answer::before, .why::before, .misc::before {
+  display: block; font-weight: 800; font-size: 8.6pt; letter-spacing: .06em; margin-bottom: 2pt; color: var(--teal-d);
+}
+.scenario { background: var(--teal-l); }
+.scenario::before { content: "情境导入"; }
+.tip::before { content: "学习提示"; }
+.note::before { content: "说明"; }
+.why::before { content: "为什么这样设计"; }
+.key { background: #edf3f8; border-left-color: var(--navy2); }
+.key::before { content: "关键结论"; color: var(--navy); }
+.think { background: #f6f3fb; border-left-color: #7a62b0; }
+.think::before { content: "思考与讨论"; color: #5d4791; }
+.warn { background: var(--orange-l); border-left-color: var(--orange); }
+.warn::before { content: "易错与风险"; color: var(--orange-d); }
+.cost { background: #f3f7ee; border-left-color: #6f9a3a; }
+.cost::before { content: "成本提示"; color: #4f7426; }
+.safety { background: var(--red-l); border-left-color: var(--red); }
+.safety::before { content: "安全边界"; color: #9c3431; }
+.answer { background: var(--teal-l); }
+.answer::before { content: "答案"; }
+.misc::before { content: attr(data-title); }
+[data-title].tip::before, [data-title].note::before, [data-title].warn::before, [data-title].key::before,
+[data-title].think::before, [data-title].cost::before, [data-title].safety::before, [data-title].answer::before,
+[data-title].why::before, [data-title].scenario::before { content: attr(data-title); }
+
+/* ---------- 公式 / 模型框 ---------- */
+.formula {
+  background: var(--panel2); border-radius: 8pt; padding: 9pt 14pt; margin: 9pt 0 11pt; text-align: center;
+  font-family: var(--serif); font-size: 12.5pt; font-weight: 700; color: var(--navy); break-inside: avoid; line-height: 1.6;
+}
+.formula p { margin: 0; text-align: center; }
+.formula p + p { margin-top: 3pt; }
+.formula .unit, .formula small { font-family: var(--sans); font-size: 8pt; font-weight: 400; color: var(--muted); margin-left: 6pt; }
+.formula code { font-size: .78em; font-weight: 600; }
+
+/* ---------- 卡片网格 ---------- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; margin: 8pt 0 10pt; }
+.cards.three { grid-template-columns: 1fr 1fr 1fr; }
+.cards.one { grid-template-columns: 1fr; }
+.card { border: .7pt solid var(--line); border-radius: 8pt; padding: 7pt 10pt 6pt; background: #fbfcfd; break-inside: avoid; font-size: 9pt; line-height: 1.6; text-align: left; }
+.card::before { content: attr(data-title); display: block; font-weight: 800; color: var(--navy); font-size: 9.6pt; margin-bottom: 3pt; }
+.card:not([data-title])::before { content: none; }
+.card > :last-child { margin-bottom: 0; }
+.card ul, .card ol { padding-left: 12pt; margin-bottom: 0; }
+
+/* ---------- 易混判断（圆形编号） ---------- */
+.pitfalls ol, .steps ol { list-style: none; padding-left: 0; counter-reset: pf; margin: 6pt 0 9pt; }
+.pitfalls li, .steps li { counter-increment: pf; position: relative; padding-left: 22pt; margin: 5pt 0; break-inside: avoid; }
+.pitfalls li::before, .steps li::before {
+  content: counter(pf); position: absolute; left: 0; top: .5pt; width: 14pt; height: 14pt; border-radius: 50%;
+  background: var(--teal-l); color: var(--teal-d); font-size: 7.6pt; font-weight: 800; text-align: center; line-height: 14pt;
+}
+.steps li::before { background: var(--teal); color: #fff; }
+
+/* ---------- 例题 ---------- */
+.example { border: .8pt solid #c9d8e2; border-radius: 9pt; margin: 10pt 0 12pt; overflow: hidden; break-inside: auto; }
+.example > .box-title { display: block; background: var(--navy2); color: #fff; font-weight: 700; font-size: 9.4pt; padding: 6pt 12pt; letter-spacing: .03em; margin: 0 !important; break-after: avoid; }
+.example > * { margin-left: 12pt; margin-right: 12pt; }
+.example > .box-title + * { margin-top: 8pt; break-before: avoid; }
+.example > :last-child { margin-bottom: 9pt; }
+.example h4 { margin-top: 6pt; }
+.example .steps { margin-top: 4pt; }
+
+/* ---------- 练习与答案 ---------- */
+.exercise, .solution, .card, td, th { text-align: left; }
+.exercise { background: var(--orange-l); border-left: 3pt solid var(--orange); border-radius: 0 7pt 7pt 0; padding: 6pt 11pt 5pt; margin: 6pt 0 7pt; break-inside: avoid; font-size: 9.4pt; line-height: 1.65; }
+.exercise::before { content: attr(data-title); display: block; font-weight: 800; font-size: 8.8pt; color: var(--orange-d); margin-bottom: 2pt; }
+.exercise > :last-child { margin-bottom: 0; }
+.exercise ol, .exercise ul { margin-bottom: 0; }
+.solution { background: var(--panel); border: .7pt solid var(--line); border-radius: 7pt; padding: 6pt 11pt 5pt; margin: 5pt 0 6pt; break-inside: avoid; font-size: 9.2pt; line-height: 1.62; }
+.solution::before { content: attr(data-title); display: inline-block; font-weight: 800; color: var(--navy); margin-right: 6pt; padding-right: 6pt; border-right: .8pt solid #c4d0d9; line-height: 1.1; }
+.solution > p:first-of-type { display: inline; }
+.solution > :last-child { margin-bottom: 0; }
+
+/* ---------- 本节要点 ---------- */
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; margin: 8pt 0 10pt; }
+.summary .card::before { content: attr(data-tag); display: inline-block; background: var(--teal-l); color: var(--teal-d); font-size: 7.4pt; font-weight: 700; padding: 1pt 6pt; border-radius: 3pt; margin-bottom: 4pt; letter-spacing: .05em; }
+.summary .card p:first-child strong { font-size: 10.4pt; display: block; margin-bottom: 1pt; }
+
+/* ---------- 实验卡 ---------- */
+.lab { border: .9pt solid #9ccfd1; border-radius: 9pt; margin: 10pt 0 12pt; break-inside: auto; overflow: hidden; }
+.lab > .box-title { display: block; background: var(--teal); color: #fff; font-weight: 700; font-size: 9.6pt; padding: 6pt 12pt; letter-spacing: .03em; margin: 0 !important; break-after: avoid; }
+.lab > * { margin-left: 12pt; margin-right: 12pt; }
+.lab > .box-title + * { margin-top: 8pt; break-before: avoid; }
+.lab > :last-child { margin-bottom: 9pt; }
+.labmeta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: .7pt solid var(--line); border-radius: 7pt; overflow: hidden; margin-top: 8pt; margin-bottom: 8pt; font-size: 8.4pt; line-height: 1.45; }
+.labmeta > div { padding: 5pt 8pt; border-right: .7pt solid var(--line); background: var(--teal-xl); text-align: left; }
+.labmeta > div:last-child { border-right: 0; }
+.labmeta b { display: block; color: var(--teal-d); font-size: 7.6pt; letter-spacing: .08em; }
+
+/* ---------- 故障分析卡 ---------- */
+.fault { border: .8pt solid #e2c7c5; border-radius: 9pt; margin: 9pt 0 11pt; overflow: hidden; break-inside: avoid; }
+.fault > .box-title { display: block; background: #f6e3e1; color: #8e2f2c; font-weight: 800; font-size: 9.2pt; padding: 5pt 11pt; break-after: avoid; }
+.fault dl { display: grid; grid-template-columns: 52pt 1fr; margin: 0; }
+.fault dt { font-weight: 800; color: #8e2f2c; font-size: 8.4pt; padding: 5pt 0 5pt 11pt; border-top: .6pt solid #f1dedc; }
+.fault dd { text-align: left; margin: 0; padding: 5pt 11pt 5pt 4pt; border-top: .6pt solid #f1dedc; font-size: 9.1pt; line-height: 1.6; }
+.fault dd p { margin: 0 0 2pt; }
+.fault > p, .fault > ul, .fault > ol, .fault > div { margin-left: 11pt; margin-right: 11pt; }
+
+/* ---------- 图、截图 ---------- */
+figure { margin: 9pt 0 11pt; padding: 9pt 11pt 6pt; background: #f6fafb; border: .7pt solid #dbe6ec; border-radius: 9pt; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: 7.8pt; color: var(--muted); margin-top: 5pt; line-height: 1.45; text-align: center; }
+figure:has(img.shot) { background: #fff; padding: 6pt 6pt 5pt; }
+figure:has(img.shot) img { border: .7pt solid #c5d1da; border-radius: 4pt; box-shadow: 0 1.2pt 3pt rgba(23,56,79,.13); }
+figure:has(img.shot) figcaption::before { content: "控制台实拍"; display: inline-block; font-size: 6.8pt; font-weight: 700; color: #fff; background: #232f3e; border-radius: 2.5pt; padding: 0 4pt; margin-right: 5pt; letter-spacing: .06em; vertical-align: .6pt; }
+figure:has(img.narrow) { padding-left: 40pt; padding-right: 40pt; }
+
+/* ---------- 表格 ---------- */
+table { width: 100%; border-collapse: collapse; margin: 7pt 0 11pt; font-size: 8.7pt; line-height: 1.52; text-align: left; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--panel2); color: var(--navy); font-weight: 700; padding: 4.5pt 6pt; border-top: 1pt solid #b9cad6; border-bottom: .8pt solid #b9cad6; vertical-align: bottom; }
+td { padding: 4pt 6pt; border-bottom: .6pt solid #e1e8ee; vertical-align: top; }
+td code, th code { font-size: .86em; }
+table.compact { font-size: 8.2pt; }
+caption { caption-side: top; font-size: 7.8pt; color: var(--muted); text-align: left; padding-bottom: 3pt; }
+
+/* ---------- 代码 ---------- */
+.code { margin: 7pt 0 10pt; border: .7pt solid #dfe6ec; border-radius: 6pt; overflow: hidden; background: #f7f9fb; break-inside: auto; }
+.code.keep { break-inside: avoid; }
+.code .code-title { break-after: avoid; background: #e9eff4; color: #445767; font: 600 7.4pt var(--mono); padding: 3pt 9pt; border-bottom: .7pt solid #dfe6ec; letter-spacing: .02em; display: flex; justify-content: space-between; }
+.code .code-title .lang { color: #8a9aa8; font-weight: 400; }
+.code pre { margin: 0; padding: 6pt 9pt 6pt; font: 400 7.9pt/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere; color: #1f2d3a; text-align: left; tab-size: 2; }
+.code pre code { background: none; padding: 0; font-size: 1em; color: inherit; word-break: inherit; }
+.code.console { background: #1f2a35; border-color: #1f2a35; }
+.code.console .code-title { background: #2b3947; color: #c4d2de; border-bottom-color: #34475a; }
+.code.console pre { color: #dfe8ef; }
+.code.console .hl .c, .code.console .hl .c1 { color: #8ea3b5; }
+/* pygments token colours (light) */
+.hl .k, .hl .kd, .hl .kn, .hl .kr, .hl .kc { color: #1d4f91; font-weight: 600; }
+.hl .kt { color: #1d4f91; }
+.hl .s, .hl .s1, .hl .s2, .hl .sb, .hl .sd, .hl .sh, .hl .si, .hl .sx, .hl .dl { color: #0b7a55; }
+.hl .se { color: #a05a00; }
+.hl .c, .hl .c1, .hl .cm, .hl .ch, .hl .cs, .hl .cp { color: #6f8291; font-style: italic; }
+.hl .m, .hl .mi, .hl .mf, .hl .mh, .hl .il { color: #b45d12; }
+.hl .nb, .hl .bp { color: #7a3e9d; }
+.hl .na, .hl .nt { color: #1d6b8f; }
+.hl .nf, .hl .fm { color: #7a3e9d; }
+.hl .nv, .hl .vi { color: #a5452f; }
+.hl .o, .hl .ow { color: #5b6c7a; }
+.hl .p { color: #4b5b68; }
+.hl .gp { color: #1a8a8f; font-weight: 700; user-select: none; }
+.hl .go { color: #4d5e6c; }
+.hl .err { color: inherit; background: none; }
+.hl .hll { background: #fff3c4; }
+
+/* ---------- 参考资料 ---------- */
+.refs ol { font-size: 7.8pt; line-height: 1.42; padding-left: 18pt; margin-top: 4pt; }
+.refs li { margin: 1.5pt 0; break-inside: avoid; text-align: left; }
+.refs .small { display: block; font-size: 7.8pt; line-height: 1.5; margin-bottom: 2pt; }
+.refs a { color: var(--teal-d); word-break: break-all; }
+.small { font-size: 8.4pt; color: var(--muted); }
+.center { text-align: center; }
+.nobreak { break-inside: avoid; }
+.pagebreak { break-before: page; }
+.keep-with-next { break-after: avoid; }
+
+@page {
+  @top-left { content: "AWS CLOUDOPS · 云运维工程实战"; font: 700 7pt "Noto Sans SC"; letter-spacing: .16em; color: #1d3b53;
+    vertical-align: bottom; padding-bottom: 2.6mm; border-bottom: .5pt solid #d5dde3;
+    background: linear-gradient(90deg,#1d3b53 0 52%,#1a8a8f 52% 100%) top/100% 1.8mm no-repeat; }
+  @top-right { content: "第 04 讲 · Security Group"; font: 400 7pt "Noto Sans SC"; color: #5b6b78; letter-spacing: .04em;
+    vertical-align: bottom; padding-bottom: 2.6mm; border-bottom: .5pt solid #d5dde3;
+    background: linear-gradient(90deg,#1a8a8f 0 32%,#e0954a 32% 100%) top/100% 1.8mm no-repeat; }
+}
+</style>
+<base href="../">
+</head><body>
+<div class="cover">
+<p><span class="kicker">第 04 讲 · 网络基础 ②</span></p>
+<h1 id="安全组规则写对了为什么不通">安全组：规则写对了，为什么不通？</h1>
+<p><span class="subtitle">安全组只有“允许”，多个安全组取并集，引用安全组匹配的是成员网卡，回包靠连接跟踪——把这四条机制讲透，排障就有了方向。</span></p>
+<div class="cover-meta"><div><b>讲次</b>04 / 19</div><div><b>建议学时</b>4 课时（讲授 2 + 实验 2）</div><div><b>实验费用</b>审计与本地测试 0 元；可选实例约 0.01 美元/小时</div><div><b>适用版本</b>VPC SG（含 VPC 关联）· AWS Provider 6.x</div></div>
+<div class="scenario">
+<p>Client（10.40.1.10）访问同一子网里的 Server（10.40.1.20:8080）超时。两台机器在同一个子网，所以 NACL 不参与；Server 进程正在监听。运维说：“Server 的安全组明明有一条 <code>TCP 8080 ← sg-client</code> 的规则。”<strong>规则在、进程在、网络在，问题出在哪？</strong></p>
+</div>
+<h2 class="nonum" id="学习目标">学习目标</h2>
+<div class="cards">
+<div class="card" data-title="理解">
+<ul>
+<li>安全组作用在网卡上，只有允许规则</li>
+<li>多个安全组如何合并成“有效规则”</li>
+<li>引用安全组到底匹配什么</li>
+</ul>
+</div>
+<div class="card" data-title="推理">
+<ul>
+<li>有状态：哪些回包不用写规则</li>
+<li>哪些流不被跟踪，改规则会立即断连</li>
+<li>规则配额怎样计算（前缀列表的“权重”）</li>
+</ul>
+</div>
+<div class="card" data-title="实操">
+<ul>
+<li>只读审计账户中的安全组</li>
+<li>Terraform 实现 web → app → db 安全组链</li>
+<li>用控制变量法做一次“只改一条规则”的实验</li>
+</ul>
+</div>
+<div class="card" data-title="排障">
+<ul>
+<li>超时与拒绝连接的分流</li>
+<li>“规则在，但网卡没挂这个 SG”</li>
+<li>跨 VPC 引用与中间设备的限制</li>
+</ul>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>本讲结构</th>
+<th>要回答的问题</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一、模型</td>
+<td>安全组在哪里、按什么判断？</td>
+<td>并集模型、默认安全组实拍</td>
+</tr>
+<tr>
+<td>二、引用</td>
+<td>“来源 = sg-xxx”到底放行了谁？</td>
+<td>引用语义与适用范围</td>
+</tr>
+<tr>
+<td>三、状态</td>
+<td>回包为什么能回来？什么时候不能？</td>
+<td>连接跟踪与超时</td>
+</tr>
+<tr>
+<td>四、规模</td>
+<td>规则会不会写满？</td>
+<td>配额与前缀列表</td>
+</tr>
+<tr>
+<td>五、实操</td>
+<td>怎样审计、怎样用代码管理？</td>
+<td>sgaudit、Terraform 安全组链</td>
+</tr>
+<tr>
+<td>六～七、排障与练习</td>
+<td>规则在却不通，怎么查？</td>
+<td>故障卡、练习</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="opener nobreak">
+<p><span class="kicker">一 · 模型</span></p>
+<h1 id="安全组在哪里按什么判断">安全组在哪里、按什么判断？</h1>
+<p><span class="subtitle">安全组是挂在网卡（ENI）上的“只允许”名单。理解了“网卡”和“并集”，一半的故障就能自己解开。</span></p>
+</div>
+<h2 id="四条基本规则">四条基本规则</h2>
+<div class="formula">
+<p>放行 ⟺ 该网卡上所有安全组的允许规则之并集中，存在一条匹配（协议、端口、来源/目的）</p>
+</div>
+<ol type="1">
+<li><strong>只有允许规则，没有拒绝规则。</strong> 没有任何规则匹配，包就被静默丢弃——客户端看到的是超时。</li>
+<li><strong>作用在网卡上，不是作用在子网或实例上。</strong> 一台实例可以有多块网卡，每块网卡有自己的安全组；规则是否生效，要看<strong>这块网卡</strong>挂了哪些安全组。</li>
+<li><strong>多个安全组取并集。</strong> 一块网卡默认最多挂 5 个安全组，规则合并后一起评估；不存在“某个安全组拒绝、另一个允许”的冲突。</li>
+<li><strong>新建安全组的默认值：</strong> 没有入站规则（拒绝一切入站），有一条“全部出站”规则。注意：用 Terraform 的 <code>aws_security_group</code> 创建时，Terraform 会<strong>删除</strong>这条默认出站规则，出站同样要显式声明。</li>
+</ol>
+<figure>
+<img src="figures/sg-union.svg" alt="图 4-1｜一块网卡挂了两个安全组：入站包与两组规则的并集比对；“来源 = sg-client”匹配的是挂了 sg-client 的网卡的私有 IP" />
+<figcaption aria-hidden="true">图 4-1｜一块网卡挂了两个安全组：入站包与两组规则的并集比对；“来源 = sg-client”匹配的是挂了 sg-client 的网卡的私有 IP</figcaption>
+</figure>
+<h2 id="实拍默认安全组为什么自己人全通">实拍：默认安全组为什么“自己人全通”</h2>
+<p>每个 VPC 都有一个不能删除的默认安全组。本书账户的默认 VPC 中，它的入站规则只有一条：<strong>全部流量，来源是它自己</strong>；出站是全部流量到 0.0.0.0/0。</p>
+<figure>
+<img src="screenshots/sg-01-default-inbound.jpg" class="shot" alt="图 4-2｜默认安全组的入站规则：全部流量，来源为 sg-01a520207b99e1c36（本身）——挂了这个安全组的网卡之间彼此全通（us-east-1 实拍）" />
+<figcaption aria-hidden="true">图 4-2｜默认安全组的入站规则：全部流量，来源为 sg-01a520207b99e1c36（本身）——挂了这个安全组的网卡之间彼此全通（us-east-1 实拍）</figcaption>
+</figure>
+<figure>
+<img src="screenshots/sg-02-default-outbound.png" class="shot" alt="图 4-3｜同一安全组的出站规则：全部流量到 0.0.0.0/0" />
+<figcaption aria-hidden="true">图 4-3｜同一安全组的出站规则：全部流量到 0.0.0.0/0</figcaption>
+</figure>
+<p>“自引用”的含义是：任何两块挂着这个安全组的网卡之间，所有协议、所有端口全部放行。启动实例时如果不指定安全组，实例就会挂上默认安全组——它和同 VPC 里所有同样“偷懒”的实例自动互通。生产账户通常用 AWS Config 规则检查默认安全组是否为空，并要求每个工作负载使用自己的安全组。</p>
+<div class="note">
+<p>新的“VPC 关联”功能允许把一个安全组关联到同账户、同区域的其他 VPC 上复用（本账户配额显示每个安全组最多 100 个 VPC 关联）；但默认安全组不能关联到其他 VPC。</p>
+</div>
+<div class="opener">
+<p><span class="kicker">二 · 引用</span></p>
+<h1 id="来源-sg-xxx到底放行了谁">“来源 = sg-xxx”到底放行了谁？</h1>
+<p><span class="subtitle">引用安全组不是“复制对方的规则”，而是“信任挂了对方安全组的那些网卡”。</span></p>
+</div>
+<h2 id="引用的语义">引用的语义</h2>
+<p>在 Server 的安全组里写一条入站规则“TCP 8080 ← sg-client”，意思是：<strong>任何挂了 sg-client 的网卡，用它的私有 IP 访问 8080，都放行。</strong>三个推论：</p>
+<ul>
+<li>不论 Client 扩容到多少台、换了什么 IP，规则都不用改——这是引用比写 CIDR 更好的原因。</li>
+<li>sg-client 自己的规则<strong>不会</strong>被“加”到 Server 的安全组里，二者毫无关系。</li>
+<li>只匹配<strong>私有 IP</strong>。Client 如果经过 NAT 或公网地址来访问，引用规则不会匹配。</li>
+</ul>
+<figure>
+<img src="screenshots/sg-05-source-picker.png" class="shot" alt="图 4-4｜在控制台为入站规则选择来源：可以输入 CIDR，也可以搜索安全组或前缀列表（示例值，未提交）" />
+<figcaption aria-hidden="true">图 4-4｜在控制台为入站规则选择来源：可以输入 CIDR，也可以搜索安全组或前缀列表（示例值，未提交）</figcaption>
+</figure>
+<h2 id="引用的适用范围">引用的适用范围</h2>
+<figure>
+<img src="figures/ref-scope.svg" alt="图 4-5｜不同网络连接方式下，安全组引用能否使用" />
+<figcaption aria-hidden="true">图 4-5｜不同网络连接方式下，安全组引用能否使用</figcaption>
+</figure>
+<p>最后一行最容易踩坑：如果路由把两台实例之间的流量引向防火墙等中间设备，安全组必须写对端的<strong>私有 IP 或子网 CIDR</strong>，写安全组引用不会放行这部分流量。</p>
+<div class="example" data-title="例题 4-1｜情境导入中的 8080 为什么超时？"><div class="box-title">例题 4-1｜情境导入中的 8080 为什么超时？</div>
+<p>已知：Client 与 Server 在同一子网；Server 进程监听 0.0.0.0:8080；Server <strong>所在网卡</strong>挂的是 sg-server；sg-server 有入站规则“TCP 8080 ← sg-client”；Client 网卡挂的是 <strong>sg-default</strong>（启动时忘了选），sg-client 没有挂在任何网卡上。</p>
+<div class="steps">
+<ol type="1">
+<li><strong>排除无关层。</strong> 同一子网 → NACL 不参与；进程在监听 → 不是应用问题；超时 → 包被静默丢弃。</li>
+<li><strong>看请求方向的出站。</strong> Client 网卡挂 sg-default，出站全部放行 → 通过。</li>
+<li><strong>看 Server 入站。</strong> 唯一相关规则是“← sg-client”，它匹配的是“挂了 sg-client 的网卡”。Client 网卡没有挂 sg-client，于是没有任何规则匹配 → 丢弃。</li>
+<li><strong>最小修复。</strong> 给 Client 网卡加挂 sg-client（或把它替换为 sg-client）；不要把 Server 规则放宽成 10.40.0.0/16。</li>
+<li><strong>复验。</strong> 新建连接返回 <code>ok</code>；用 <code>aws ec2 describe-network-interfaces</code> 确认 Client 网卡的 <code>Groups</code> 中已有 sg-client。</li>
+</ol>
+</div>
+<div class="answer">
+<p>规则本身没错，错的是<strong>规则所信任的身份没有出现在来源网卡上</strong>。排查安全组问题，第一步不是看规则，而是看“这块网卡到底挂了哪些安全组”。</p>
+</div>
+</div>
+<div class="opener">
+<p><span class="kicker">三 · 状态</span></p>
+<h1 id="回包为什么能回来什么时候不能">回包为什么能回来？什么时候不能？</h1>
+<p><span class="subtitle">安全组会记住已放行的连接，所以回包不需要规则。但“记住”有例外，也有期限。</span></p>
+</div>
+<h2 id="连接跟踪">连接跟踪</h2>
+<figure>
+<img src="figures/conntrack.svg" alt="图 4-6｜一条 TCP 连接的三个阶段：只有第一个 SYN 需要匹配规则，之后同一连接的双向流量由连接跟踪放行" />
+<figcaption aria-hidden="true">图 4-6｜一条 TCP 连接的三个阶段：只有第一个 SYN 需要匹配规则，之后同一连接的双向流量由连接跟踪放行</figcaption>
+</figure>
+<p>几条值得记住的细节（均来自 AWS EC2 用户指南）：</p>
+<ul>
+<li><strong>改规则不会打断已跟踪的连接。</strong> 删除或收紧规则后，已有连接继续传输，直到空闲超时；要立即切断，需要用 NACL（它无状态，下一个包就会被检查）。</li>
+<li><strong>空闲超时可以配置。</strong> TCP 已建立连接默认 432 000 秒（5 天），Nitro v6 实例默认 350 秒；可在网卡上设置为 60～432 000 秒。UDP 默认 30 秒，UDP 流（多次往返）默认 180 秒。长连接应用应配置小于 5 分钟的 TCP keepalive。</li>
+<li><strong>跟踪表是有容量的。</strong> 每种实例类型能跟踪的连接数有上限，超出后新连接的包被丢弃；ENA 驱动的 <code>conntrack_allowance_exceeded</code> 指标可以发现这种“灰色故障”。</li>
+<li><strong>安全组管不了 Route 53 Resolver 的 DNS。</strong> 发往 VPC+2 地址的 DNS 查询不受安全组影响；要过滤 DNS，用 Route 53 Resolver DNS Firewall（第 5 讲）。</li>
+</ul>
+<div class="example" data-title="例题 4-2｜删掉一条规则，为什么有的 SSH 会话立刻断了，有的没断？"><div class="box-title">例题 4-2｜删掉一条规则，为什么有的 SSH 会话立刻断了，有的没断？</div>
+<p>两台实例的安全组都有“出站全部 → 0.0.0.0/0”。实例 A 的入站规则是“SSH 22 ← 0.0.0.0/0”，实例 B 的入站规则是“SSH 22 ← 203.0.113.7/32”。运维同时删除了两条 SSH 规则。A 上的会话立刻断开，B 上的会话仍在。为什么？</p>
+<div class="steps">
+<ol type="1">
+<li><strong>判断 A 的流是否被跟踪。</strong> A 的入站对 0.0.0.0/0 放行 TCP 22，出站又对全网放行全部端口——满足“不被跟踪”的条件。</li>
+<li><strong>推出 A 的结果。</strong> 未跟踪流的回包靠规则放行；规则一删，下一个包就被丢弃，会话立即中断。</li>
+<li><strong>判断 B。</strong> B 的入站只允许一个 /32，这个流是被跟踪的；删除规则只影响新连接，已有会话继续，直到空闲超时。</li>
+</ol>
+</div>
+<div class="answer">
+<p>差别在于流是否被跟踪：对全网开放（双向）的流不被跟踪，规则即时生效；窄规则下的流被跟踪，旧连接“豁免”到超时。若必须立即踢掉 B 的会话，在子网 NACL 上加一条针对该来源的 DENY。</p>
+</div>
+</div>
+<div class="opener">
+<p><span class="kicker">四 · 规模</span></p>
+<h1 id="规则会不会写满">规则会不会写满？</h1>
+<p><span class="subtitle">每个安全组每个方向默认 60 条规则，每块网卡默认 5 个安全组。真正容易“意外写满”的，是前缀列表。</span></p>
+</div>
+<h2 id="配额与计数方式">配额与计数方式</h2>
+<p>本书账户中读到的默认配额（<code>service-quotas list-aws-default-service-quotas</code>，均可申请提高）：每个安全组每个方向 60 条规则；每块网卡 5 个安全组；每个区域 2 500 个安全组；每个安全组最多关联 100 个 VPC。</p>
+<table>
+<thead>
+<tr>
+<th>规则的来源 / 目的</th>
+<th>计入规则配额的条数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个 CIDR</td>
+<td>1</td>
+</tr>
+<tr>
+<td>一个安全组引用</td>
+<td>1（不论对方有多少成员）</td>
+</tr>
+<tr>
+<td>客户托管前缀列表</td>
+<td>前缀列表的<strong>最大条目数</strong>（max entries）</td>
+</tr>
+<tr>
+<td>AWS 托管前缀列表</td>
+<td>前缀列表的<strong>权重</strong>（weight）</td>
+</tr>
+</tbody>
+</table>
+<p>前缀列表把一组 CIDR 打包成一个对象（<code>pl-…</code>），改一处、所有引用它的规则自动生效，非常适合“办公网出口”“合作方地址”这类会变化的名单。但要注意：一个 <code>max_entries = 20</code> 的前缀列表即使只写了 2 条，被安全组引用时也按 20 条计数。</p>
+<figure>
+<img src="screenshots/sg-06-prefix-lists.png" class="shot" alt="图 4-7｜本书账户 us-east-1 中可用的托管前缀列表（AWS 托管）：S3、DynamoDB、EC2 Instance Connect、CloudFront 回源、Route 53 健康检查等（实拍）" />
+<figcaption aria-hidden="true">图 4-7｜本书账户 us-east-1 中可用的托管前缀列表（AWS 托管）：S3、DynamoDB、EC2 Instance Connect、CloudFront 回源、Route 53 健康检查等（实拍）</figcaption>
+</figure>
+<div class="code console keep"><div class="code-title"><span>aws ec2 describe-managed-prefix-lists（AWS 托管，2026-11-17 实测，节选）</span><span class="lang">终端</span></div><pre class="hl"><code>pl-3b927c52   com.amazonaws.global.cloudfront.origin-facing   IPv4
+pl-0e4bcff02b13bef1e  com.amazonaws.us-east-1.ec2-instance-connect  IPv4
+pl-062e1d6f8317caab5  com.amazonaws.us-east-1.route53-healthchecks  IPv4
+pl-63a5400a   com.amazonaws.us-east-1.s3                      IPv4
+pl-02cd2c6b   com.amazonaws.us-east-1.dynamodb                IPv4</code></pre></div>
+<p>一个典型用法：源站只允许 CloudFront 访问时，把入站来源设为 <code>com.amazonaws.global.cloudfront.origin-facing</code>，而不是维护一长串 CloudFront 地址段——AWS 会自动更新列表内容。</p>
+<div class="opener">
+<p><span class="kicker">五 · 实操</span></p>
+<h1 id="审计现状再用代码管理">审计现状，再用代码管理</h1>
+<p><span class="subtitle">先只读地看清账户里有什么，再用 Terraform 把“谁能访问谁”写成可评审、可测试的代码。</span></p>
+</div>
+<div class="lab" data-title="实验 4-1｜sgaudit：只读审计 + 有效权限计算"><div class="box-title">实验 4-1｜sgaudit：只读审计 + 有效权限计算</div>
+<div class="labmeta"><div><b>目标</b>找出高风险规则；计算多 SG 叠加后的有效权限</div><div><b>时长</b>20 分钟</div><div><b>费用</b>0 元（只读）</div><div><b>权限</b><code>ec2:DescribeSecurityGroups</code></div></div>
+<p><code>labs/01-sgaudit/sgaudit.py</code> 读取 <code>describe-security-groups</code> 的 JSON，检查：对全网开放的管理端口（SSH、RDP、数据库等）、全部流量开放、≥1000 个端口的大范围、引用不存在的安全组（stale）、自引用，以及“入站与出站都对全网开放”导致的不跟踪流。<code>allow</code> 子命令按“并集 + 引用匹配成员”的规则计算有效权限。5 个单元测试覆盖这些判断。</p>
+<div class="code console keep"><div class="code-title"><span>python sgaudit.py audit --file sgs.json（本书账户 us-east-1 实测，只读）</span><span class="lang">终端</span></div><pre class="hl"><code>共 1 个安全组，2 条发现
+  INFO  sg-01a520207b99e1c36(default) 自引用：挂了本 SG 的网卡彼此之间全部放行
+  INFO  sg-01a520207b99e1c36(default) 出站允许全部流量到 0.0.0.0/0（AWS 新建 SG 的默认值）</code></pre></div>
+<div class="code console keep"><div class="code-title"><span>python sgaudit.py audit --file fixtures/risky.json（教学样例，节选）</span><span class="lang">终端</span></div><pre class="hl"><code>共 2 个安全组，20 条发现
+  HIGH  sg-bad(legacy-admin) 入站对 0.0.0.0/0 开放 SSH tcp/22
+  MED   sg-bad(legacy-admin) 入站对 0.0.0.0/0 开放大端口段 tcp/3000-9000
+  MED   sg-bad(legacy-admin) 引用了不存在或其他账户的 SG sg-deleted（可能已失效 / stale）
+  MED   sg-open(wide-open) 入站与出站都对全网开放 TCP/UDP 全端口：这类流不被连接跟踪，删除规则会立即中断现有连接</code></pre></div>
+<div class="code console keep"><div class="code-title"><span>有效权限：一块网卡同时挂 sg-extra 与 sg-app（本书实测输出）</span><span class="lang">终端</span></div><pre class="hl"><code><span class="gp">$ </span>python sgaudit.py allow --file fixtures/three-tier.json --sg sg-extra --sg sg-app --port 8080 --source-sg sg-web
+允许  sg-app 的规则 tcp/8080-8080 来自 sg-web（按网卡私有 IP 匹配）
+<span class="gp">$ </span>python sgaudit.py allow --file fixtures/three-tier.json --sg sg-db --port 5432 --source-ip 10.20.2.30
+拒绝  所有已挂载 SG 的规则并集中都没有匹配的允许规则 → 丢弃（SG 没有显式拒绝）</code></pre></div>
+</div>
+<div class="lab" data-title="实验 4-2｜Terraform：安全组链 + 只改一条规则的对照实验"><div class="box-title">实验 4-2｜Terraform：安全组链 + 只改一条规则的对照实验</div>
+<div class="labmeta"><div><b>目标</b>web → app → db 安全组链；8080 开关实验</div><div><b>时长</b>30 分钟</div><div><b>费用</b>安全组、前缀列表、VPC 本身不收费</div><div><b>权限</b>EC2/VPC 的创建与删除</div></div>
+<figure>
+<img src="figures/tier-chain.svg" alt="图 4-8｜实验 4-2 的安全组链：每一层只信任上一层的安全组；出站同样按需收紧" />
+<figcaption aria-hidden="true">图 4-8｜实验 4-2 的安全组链：每一层只信任上一层的安全组；出站同样按需收紧</figcaption>
+</figure>
+<p>规则全部用独立的 <code>aws_vpc_security_group_ingress_rule</code> / <code>egress_rule</code> 资源声明（这是 AWS Provider 推荐的新写法：每条规则一个资源、带规则 ID，不再与 <code>aws_security_group</code> 的内联 <code>ingress {}</code> 块混用）。规则表写成数据，再用 <code>for_each</code> 展开：</p>
+<div class="code"><div class="code-title"><span>labs/02-sg-lab/main.tf（节选）</span><span class="lang">HCL</span></div><pre class="hl"><code><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">tier_rules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">web_in_443_office</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;web&quot;, dir = &quot;in&quot;</span><span class="p">,</span><span class="w">  </span><span class="na">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">443</span><span class="p">,</span><span class="w">  </span><span class="na">pl</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_ec2_managed_prefix_list.office.id</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">web_out_8080_app</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;web&quot;, dir = &quot;out&quot;, port = 8080, ref = &quot;app&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">app_in_8080_web</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;app&quot;, dir = &quot;in&quot;,  port = 8080, ref = &quot;web&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">app_out_5432_db</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;app&quot;, dir = &quot;out&quot;, port = 5432, ref = &quot;db&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">app_out_443_s3</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;app&quot;, dir = &quot;out&quot;</span><span class="p">,</span><span class="w"> </span><span class="na">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">443</span><span class="p">,</span><span class="w">  </span><span class="na">pl</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_ec2_managed_prefix_list.s3.id</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">db_in_5432_app</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;db&quot;,  dir = &quot;in&quot;,  port = 5432, ref = &quot;app&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_security_group_ingress_rule&quot;</span><span class="w"> </span><span class="nv">&quot;tier&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">for_each</span><span class="w">                     </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">for</span><span class="w"> </span><span class="err">k</span><span class="p">,</span><span class="w"> </span><span class="err">r</span><span class="w"> </span><span class="err">in</span><span class="w"> </span><span class="nv">local.tier_rules</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="na">k</span><span class="w"> </span><span class="o">=</span><span class="err">&gt;</span><span class="w"> </span><span class="err">r</span><span class="w"> </span><span class="err">if</span><span class="w"> </span><span class="nv">r.dir</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s2">&quot;in&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="na">security_group_id</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">local.sg[each.value.sg</span><span class="p">]</span>
+<span class="w">  </span><span class="na">ip_protocol</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;tcp&quot;</span>
+<span class="w">  </span><span class="na">from_port</span><span class="w">                    </span><span class="o">=</span><span class="w"> </span><span class="nv">each.value.port</span>
+<span class="w">  </span><span class="na">to_port</span><span class="w">                      </span><span class="o">=</span><span class="w"> </span><span class="nv">each.value.port</span>
+<span class="w">  </span><span class="na">referenced_security_group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">try</span><span class="p">(</span><span class="nv">local.sg[each.value.ref</span><span class="p">],</span><span class="w"> </span><span class="kt">null</span><span class="p">)</span>
+<span class="w">  </span><span class="na">prefix_list_id</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="nf">try</span><span class="p">(</span><span class="nv">each.value.pl</span><span class="p">,</span><span class="w"> </span><span class="kt">null</span><span class="p">)</span>
+<span class="w">  </span><span class="na">description</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="nv">each.key</span>
+<span class="p">}</span>
+
+<span class="c1"># 对照实验的唯一变量：Server 是否接受来自 sg-client 的 8080</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">&quot;aws_vpc_security_group_ingress_rule&quot;</span><span class="w"> </span><span class="nv">&quot;server_8080&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">count</span><span class="w">                        </span><span class="o">=</span><span class="w"> </span><span class="nv">var.allow_8080</span><span class="w"> </span><span class="p">?</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="m">0</span>
+<span class="w">  </span><span class="na">security_group_id</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_security_group.server.id</span>
+<span class="w">  </span><span class="na">referenced_security_group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_security_group.client.id</span>
+<span class="w">  </span><span class="na">ip_protocol</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;tcp&quot;</span>
+<span class="w">  </span><span class="na">from_port</span><span class="w">                    </span><span class="o">=</span><span class="w"> </span><span class="m">8080</span>
+<span class="w">  </span><span class="na">to_port</span><span class="w">                      </span><span class="o">=</span><span class="w"> </span><span class="m">8080</span>
+<span class="p">}</span></code></pre></div>
+<p>这个实验借用了物理课的<strong>控制变量法</strong>：Client 与 Server 放在同一个子网（NACL 不参与），路由是 local，进程固定监听——唯一变化的就是 <code>allow_8080</code> 这一条规则。</p>
+<div class="code console keep"><div class="code-title"><span>在 labs/02-sg-lab 中执行（本书实测输出）</span><span class="lang">终端</span></div><pre class="hl"><code><span class="gp">$ </span>terraform test
+  run &quot;no_rule_is_open_to_the_world&quot;... pass
+  run &quot;db_only_reachable_from_app&quot;... pass
+  run &quot;lab_switch_off_means_no_8080&quot;... pass
+  run &quot;lab_switch_on_adds_exactly_one_rule&quot;... pass
+  run &quot;prefix_list_weight&quot;... pass
+  run &quot;instances_share_one_subnet&quot;... pass
+Success! 6 passed, 0 failed.
+<span class="gp">$ </span>terraform plan
+Plan: 15 to add, 0 to change, 0 to destroy.</code></pre></div>
+<p>可选的真实验证（<code>enable_instances = true</code>）与第 03 讲相同：经 EC2 Instance Connect Endpoint 登录 Client，执行 <code>curl --connect-timeout 3 http://10.40.1.20:8080/health</code>。预期：<code>allow_8080 = false</code> 时超时，改为 <code>true</code> 并 apply 后返回 <code>ok</code>，再改回 <code>false</code>，<strong>新</strong>连接再次超时。</p>
+</div>
+<div class="note">
+<p>测试里用到了 <code>override_during = plan</code>：mock provider 默认在 plan 阶段把资源 ID 这类“计算属性”留作未知值，断言就无法求值；打开这个选项并为前缀列表、子网提供 mock 默认值后，plan 阶段即可完成判断。</p>
+</div>
+<figure>
+<img src="screenshots/sg-04-create-form.jpg" class="shot" alt="图 4-9｜控制台“创建安全组”：新安全组默认没有入站规则、有一条全部出站规则，页面对 0.0.0.0/0 的出站给出提示（示例值，未提交）" />
+<figcaption aria-hidden="true">图 4-9｜控制台“创建安全组”：新安全组默认没有入站规则、有一条全部出站规则，页面对 0.0.0.0/0 的出站给出提示（示例值，未提交）</figcaption>
+</figure>
+<div class="opener">
+<p><span class="kicker">六 · 故障分析</span></p>
+<h1 id="规则在却不通怎么查">规则在，却不通，怎么查？</h1>
+<p><span class="subtitle">先确认“包到了哪块网卡、那块网卡挂了什么”，再看规则；最后才怀疑 AWS。</span></p>
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>现象</th>
+<th>最有区分力的检查</th>
+<th>不要先做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超时</td>
+<td>目标网卡挂了哪些 SG；流日志里是否有 REJECT</td>
+<td>把 SG 改成 0.0.0.0/0</td>
+</tr>
+<tr>
+<td>连接被拒绝</td>
+<td>进程是否监听、绑定地址是否 0.0.0.0、主机防火墙</td>
+<td>修改 SG（SG 拒绝不会回 RST）</td>
+</tr>
+<tr>
+<td>删规则后旧连接还在</td>
+<td>流是否被跟踪；需要立即切断时加 NACL DENY</td>
+<td>反复删改 SG</td>
+</tr>
+<tr>
+<td>间歇性丢包、并发高时出现</td>
+<td><code>conntrack_allowance_exceeded</code> 指标</td>
+<td>只扩大规则</td>
+</tr>
+</tbody>
+</table>
+<div class="fault" data-title="故障 1｜跨 VPC 访问，引用规则写了却不生效"><div class="box-title">故障 1｜跨 VPC 访问，引用规则写了却不生效</div>
+<dl>
+<dt>现象</dt>
+<dd>
+两个 VPC 通过 Transit Gateway 互通。Server 入站写了“← sg-client（对端 VPC）”，Client 的出站写了“→ sg-server”，Client 访问超时。
+</dd>
+<dt>根因</dt>
+<dd>
+经 Transit Gateway 时，安全组引用<strong>只能用在入站规则</strong>（且 TGW 与 VPC 挂载需开启安全组引用支持）；Client 出站规则引用对端安全组不被支持，等于没有匹配的出站规则。
+</dd>
+<dt>修复</dt>
+<dd>
+Client 出站改用对端子网 CIDR（或前缀列表）；Server 入站可保留引用规则。
+</dd>
+</dl>
+</div>
+<div class="fault" data-title="故障 2｜加了防火墙之后，同 VPC 的两个子网不通了"><div class="box-title">故障 2｜加了防火墙之后，同 VPC 的两个子网不通了</div>
+<dl>
+<dt>现象</dt>
+<dd>
+为了检查东西向流量，路由把子网 A 与 B 之间的流量引到了防火墙终端节点，随后双方安全组里的引用规则全部“失效”。
+</dd>
+<dt>根因</dt>
+<dd>
+经中间设备转发的流量，安全组引用不会放行；必须写对端的私有 IP 或子网 CIDR。
+</dd>
+<dt>修复</dt>
+<dd>
+把相关规则改为 CIDR 或前缀列表；变更前用 Reachability Analyzer 验证路径。
+</dd>
+</dl>
+</div>
+<div class="fault" data-title="故障 3｜Terraform 一 apply，手工加的规则就消失了"><div class="box-title">故障 3｜Terraform 一 apply，手工加的规则就消失了</div>
+<dl>
+<dt>现象</dt>
+<dd>
+有人在控制台给安全组临时加了一条规则，下一次 <code>terraform apply</code> 后规则不见了；或者反过来，Terraform 每次都提示要修改同一个安全组。
+</dd>
+<dt>根因</dt>
+<dd>
+同一个安全组同时用了内联 <code>ingress {}</code> 块和独立的规则资源，或者手工修改与代码不一致（漂移）。内联块代表“全部规则”，Terraform 会把它没声明的规则删掉。
+</dd>
+<dt>修复</dt>
+<dd>
+统一改用独立的 <code>aws_vpc_security_group_ingress_rule</code> / <code>egress_rule</code>；控制台变更必须回写到代码；用 <code>terraform plan</code> 在 CI 中检测漂移（第 16 讲）。
+</dd>
+</dl>
+</div>
+<div class="opener">
+<p><span class="kicker">课堂巩固 · 自测</span></p>
+<h1 id="练一练能否判断放行的到底是谁">练一练：能否判断“放行的到底是谁”？</h1>
+<p><span class="subtitle">先独立完成，再看答案。每题都对应本讲的一条机制。</span></p>
+</div>
+<h2 id="随堂练习">随堂练习</h2>
+<div class="exercise" data-title="练习 1｜并集">
+<p>Server 网卡挂了 SG-X（没有 8080 规则）和 SG-Y（允许来自 sg-client 的 8080）。挂着 sg-client 的 Client 访问 8080，会被拒绝吗？</p>
+</div>
+<div class="exercise" data-title="练习 2｜引用的含义">
+<p>sg-server 入站：“TCP 8080 ← sg-client”。一台<strong>没有</strong>挂 sg-client、但 IP 与 Client 在同一子网的实例来访问，能否通过？</p>
+</div>
+<div class="exercise" data-title="练习 3｜有状态">
+<p>Client 的安全组没有任何入站规则。它访问 Server 8080 建立连接后，Server 的响应会被 Client 的安全组拒绝吗？</p>
+</div>
+<div class="exercise" data-title="练习 4｜立即生效">
+<p>安全事件中需要<strong>立刻</strong>切断某个外部地址到一台实例的现有 SSH 会话，该实例 SSH 规则只允许这个 /32。只删除安全组规则够吗？</p>
+</div>
+<div class="exercise" data-title="练习 5｜配额">
+<p>一个安全组有 50 条普通 CIDR 规则，现在要再加一条引用 <code>max_entries = 20</code> 的客户托管前缀列表的规则。会超出每方向 60 条的默认配额吗？</p>
+</div>
+<div class="exercise" data-title="练习 6｜Terraform">
+<p>用 <code>aws_security_group</code> 新建了一个安全组，只声明了一条入站规则。实例启动后无法访问 S3。可能的原因是什么？</p>
+</div>
+<h2 id="参考答案与解析">参考答案与解析</h2>
+<div class="solution" data-title="1">
+<p>不会。多个安全组的允许规则取并集，SG-Y 的规则匹配即放行；SG-X 没有“拒绝”能力。</p>
+</div>
+<div class="solution" data-title="2">
+<p>不能。引用规则匹配的是“挂了 sg-client 的网卡的私有 IP”，与 IP 是否在同一子网无关。</p>
+</div>
+<div class="solution" data-title="3">
+<p>不会。安全组有状态，这是已跟踪连接的响应，自动放行，不看入站规则。</p>
+</div>
+<div class="solution" data-title="4">
+<p>不够。窄规则下的连接是被跟踪的，删除规则只影响新连接；要立即切断，在该子网 NACL 上加一条针对这个 /32 的 DENY（编号小于放行规则）。</p>
+</div>
+<div class="solution" data-title="5">
+<p>会。前缀列表规则按 max_entries 计为 20 条，50 + 20 = 70 &gt; 60。可以缩小前缀列表的 max_entries、合并 CIDR，或申请提高配额。</p>
+</div>
+<div class="solution" data-title="6">
+<p>Terraform 在创建安全组时删除了 AWS 默认的“全部出站”规则，而代码没有声明任何出站规则，所以实例无法发起到 S3 的 443 连接。按需添加出站规则（如目的为 S3 前缀列表的 443）。</p>
+</div>
+<h2 class="nonum" id="这一讲你应该记住">这一讲，你应该记住</h2>
+<div class="summary">
+<div class="card" data-tag="判断">
+<p><strong>只有允许，取并集，没匹配就丢弃</strong></p>
+<p>超时 ≠ 拒绝连接。</p>
+</div>
+<div class="card" data-tag="引用">
+<p><strong>引用 = 信任挂了该 SG 的网卡</strong></p>
+<p>不复制规则；经中间设备时失效。</p>
+</div>
+<div class="card" data-tag="状态">
+<p><strong>已跟踪连接的回包自动放行</strong></p>
+<p>全网双向开放的流不被跟踪。</p>
+</div>
+<div class="card" data-tag="排障第一步">
+<p><strong>先看网卡挂了哪些 SG</strong></p>
+<p>再看规则，最后看应用。</p>
+</div>
+</div>
+<section id="参考资料" class="nonum refs">
+<h2 class="nonum">参考资料</h2>
+<p><span class="small">截图说明：图 4-2、4-3、4-4、4-7、4-9 摄于 2026-11-17，us-east-1 默认 VPC；账户 ID 已替换为 111122223333；表单为示例值且未提交，全部操作只读。</span></p>
+<ol type="1">
+<li>Security groups / Security group rules（并集、引用、规则计数、stale 规则）. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html</a></li>
+<li>Amazon EC2 security group connection tracking（不跟踪的流、自动跟踪、超时、conntrack 指标）. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html" class="uri">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html</a></li>
+<li>Default security groups for your VPCs. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html</a></li>
+<li>Managed prefix lists / AWS-managed prefix lists. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html</a></li>
+<li>Associate security groups with multiple VPCs. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-assoc.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/security-group-assoc.html</a></li>
+<li>Amazon VPC quotas（规则数、每网卡 SG 数、VPC 关联数）. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html" class="uri">https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html</a></li>
+<li>Terraform：安全组规则资源与前缀列表（provider 6.73.0）<a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs" class="uri">https://registry.terraform.io/providers/hashicorp/aws/latest/docs</a>；测试中的 mock 与 override_during <a href="https://developer.hashicorp.com/terraform/language/tests/mocking" class="uri">https://developer.hashicorp.com/terraform/language/tests/mocking</a></li>
+</ol>
+</section>
+
+</body></html>
