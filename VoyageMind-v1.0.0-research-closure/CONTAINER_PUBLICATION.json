@@ -1,0 +1,89 @@
+{
+  "release_version": "1.0.0",
+  "source_commit": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+  "release_workflow": {
+    "name": "VoyageMind Release Images",
+    "run_id": "47673219975",
+    "workflow_commit": "8e0c410717de33a787d362bd88d8c095a98ba440",
+    "result": "success",
+    "source_revision_input_verified": true,
+    "version_file_verified": true,
+    "archive_integrity_verified": true,
+    "artifact_name": "voyagemind-release-images-1.0.0-43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+    "artifact_archive_size_bytes": 233972711,
+    "evidence_path": "evidence/release-images-build-47673219975/",
+    "sha256sums": {
+      "voyagemind-backend-1.0.0-43c71711281d2bfcd38fb93eb9ca77c3cbf37938.tar.gz": "0f639a8d7a5bb80f74b69ed0d2705f9dd24a3e5e10a04364f70ebe3847dfabdc",
+      "voyagemind-frontend-1.0.0-43c71711281d2bfcd38fb93eb9ca77c3cbf37938.tar.gz": "381d196c7346a31833a62987d8b2a8a08530e09bb9acb6a9f91e7e9479aea06d"
+    }
+  },
+  "images": [
+    {
+      "repository": "docker.io/minglai/voyagemind-backend",
+      "tag": "1.0.0",
+      "digest": "sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901",
+      "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+      "platform": "linux/amd64",
+      "oci_source": "https://github.com/miku-wwl/voyage-mind",
+      "oci_revision": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+      "oci_version": "1.0.0",
+      "docker_image_id": "sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901",
+      "registry_digest_verified": true,
+      "push_result": "success"
+    },
+    {
+      "repository": "docker.io/minglai/voyagemind-frontend",
+      "tag": "1.0.0",
+      "digest": "sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a",
+      "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+      "platform": "linux/amd64",
+      "oci_source": "https://github.com/miku-wwl/voyage-mind",
+      "oci_revision": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+      "oci_version": "1.0.0",
+      "docker_image_id": "sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a",
+      "registry_digest_verified": true,
+      "push_result": "success"
+    }
+  ],
+  "registry_preflight": {
+    "tag_overwrite": false,
+    "backend_tag_1_0_0_absent_before_push_http": 404,
+    "frontend_tag_1_0_0_absent_before_push_http": 404,
+    "latest_tag_published": false
+  },
+  "verification": {
+    "local_archive_sha256_matches_build_manifest": true,
+    "local_loaded_image_oci_labels_verified": true,
+    "remote_manifest_digest_verified_with_docker_buildx_imagetools": true,
+    "remote_pull_and_compose_deployment": "PASSED_REGISTRY_PULL_LOCAL_COMPOSE_VALIDATION"
+  },
+  "artifact_manifest_note": "The initial artifact's SHA256SUMS entries included a release-images/ path prefix that the artifact download flattened. Both archive hashes were independently recomputed against the recorded entries by basename before loading. The workflow was corrected in packaging PR #7 to emit basename-only checksum entries.",
+  "registry_pull_deployment": {
+    "status": "PASSED",
+    "compose_project": "voyagemind-v100-release",
+    "local_url": "http://127.0.0.1:4185",
+    "compose_source_git_sha_default": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+    "backend_digest": "sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901",
+    "frontend_digest": "sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a",
+    "registry_pull_by_digest": "PASSED",
+    "compose_config": "PASSED",
+    "services_healthy": [
+      "postgres",
+      "backend",
+      "frontend"
+    ],
+    "api_health": "PASSED PostgreSQL",
+    "third_party_notices": "HTTP 200; title verified; 363581 bytes",
+    "api_trip_create_and_list": "PASSED",
+    "trip_persistence_after_backend_restart": "PASSED",
+    "trip_persistence_after_postgres_restart": "PASSED",
+    "browser_e2e": "PASSED Playwright Chromium 1.65.1; 21 screenshots",
+    "browser_e2e_evidence": "screenshots/registry-pull-v1.0.0/",
+    "no_live_model_calls": true,
+    "local_model_cost_usd": 0
+  },
+  "final_main_sha": "2ab3ed80cb870af002c64f970395d3222b1ea782",
+  "final_main_ci": "https://github.com/miku-wwl/voyage-mind/actions/runs/47676327509",
+  "stable_release_url": "https://github.com/miku-wwl/voyage-mind/releases/tag/v1.0.0",
+  "stable_release_tag_target": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938"
+}

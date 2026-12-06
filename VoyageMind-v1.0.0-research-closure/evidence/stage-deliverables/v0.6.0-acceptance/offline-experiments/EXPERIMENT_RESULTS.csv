@@ -1,0 +1,6 @@
+"strategy","scenario_count","scored_scenario_count","not_tested_scenario_count","task_success_rate","hard_constraint_violation_rate","total_tool_call_count","total_agent_call_count","mean_latency_ms","total_model_call_count","estimated_cost_usd","failure_categories","live_model_validation"
+"DETERMINISTIC_OR_TOOLS_BASELINE","102","78","24","0.9231","0","0","0","44.76","0","NOT_APPLICABLE_NO_MODEL_CALL","{""unverified_constraint_loss"":6}","NOT_TESTED"
+"LANGGRAPH_FIXTURE_AGENT","102","78","24","0.9231","0","333","441","96","0","NOT_APPLICABLE_NO_MODEL_CALL","{""unverified_constraint_loss"":6}","NOT_TESTED"
+"MULTI_AGENT_SEQUENTIAL_SPECIALISTS","102","78","24","0.9231","0","327","621","31.764","0","NOT_APPLICABLE_NO_MODEL_CALL","{""unverified_constraint_loss"":6}","NOT_TESTED"
+"MULTI_AGENT_SUPERVISOR_WORKERS","102","78","24","0.9231","0","327","1158","35.011","0","NOT_APPLICABLE_NO_MODEL_CALL","{""unverified_constraint_loss"":6}","NOT_TESTED"
+"MULTI_AGENT_PARALLEL_RESEARCH","102","78","24","0.9231","0","327","729","34.481","0","NOT_APPLICABLE_NO_MODEL_CALL","{""unverified_constraint_loss"":6}","NOT_TESTED"

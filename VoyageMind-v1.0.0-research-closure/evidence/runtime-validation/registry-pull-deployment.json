@@ -1,0 +1,121 @@
+{
+  "project": "voyagemind-v100-release",
+  "endpoint": "http://127.0.0.1:4185",
+  "checked_at_utc": "2026-12-06T16:51:06.5474559Z",
+  "registry_images": [
+    "docker.io/minglai/voyagemind-backend@sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901",
+    "docker.io/minglai/voyagemind-frontend@sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a"
+  ],
+  "all_services_healthy": true,
+  "health_endpoint_status": "passed",
+  "health_endpoint_payload": {
+    "status": "healthy",
+    "database": "postgresql"
+  },
+  "third_party_notices_status": 200,
+  "third_party_notices_title_verified": true,
+  "third_party_notices_bytes": 363581,
+  "api_list_trips_status": "passed",
+  "trip_create_status": "passed",
+  "trip_id": "680ec737-2ca3-48c0-9010-b42dee51135d",
+  "trip_after_backend_restart": "passed",
+  "trip_after_postgres_restart": "passed",
+  "compose_status": [
+    {
+      "Command": "\"/app/.venv/bin/pyth…\"",
+      "CreatedAt": "2026-12-07 05:49:11 +1300 NZDT",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "64e73c5c2985",
+      "Image": "docker.io/minglai/voyagemind-backend@sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901",
+      "Labels": "com.docker.compose.config-hash=d371499a2abaa38e34b98b451d9483b45b31d059440d34e0dfe2fa7a7c538405,com.docker.compose.project.working_dir=D:\\workshop\\dec\\voyage-mind,desktop.docker.io/mounts/0/Target=/run/secrets/voyagemind_postgres_password,org.opencontainers.image.version=1.0.0,desktop.docker.io/mounts/0/SourceKind=hostFile,com.docker.compose.container-number=1,com.docker.compose.depends_on=postgres:service_healthy:false,com.docker.compose.version=5.7.0,desktop.docker.io/mounts/0/Source=D:/workshop/dec/voyage-mind/secrets/voyagemind-v100-release/postgres_password.txt,com.docker.compose.image=sha256:f1345db943cdd1ae5dcdbfbc3587bb574c70ff3555fde9a950fec44529c50901,com.docker.compose.oneoff=False,com.docker.compose.project=voyagemind-v100-release,com.docker.compose.project.config_files=D:\\workshop\\dec\\voyage-mind\\compose.release.yml,D:\\workshop\\dec\\_voyagemind-v1.0-research-closure\\evidence\\runtime-validation\\compose.override.yml,com.docker.compose.service=backend,desktop.docker.io/ports.scheme=v2,org.opencontainers.image.revision=43c71711281d2bfcd38fb93eb9ca77c3cbf37938,org.opencontainers.image.source=https://github.com/miku-wwl/voyage-mind",
+      "LocalVolumes": "0",
+      "Mounts": "/run/desktop/m…",
+      "Name": "voyagemind-v100-release-backend-1",
+      "Names": "voyagemind-v100-release-backend-1",
+      "Networks": "voyagemind-v100-release_default",
+      "Ports": "8000/tcp",
+      "Project": "voyagemind-v100-release",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 8000,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "About a minute ago",
+      "Service": "backend",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 15 seconds (healthy)"
+    },
+    {
+      "Command": "\"/usr/local/bin/node…\"",
+      "CreatedAt": "2026-12-07 05:49:11 +1300 NZDT",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "a2f0fd5bf0b0",
+      "Image": "docker.io/minglai/voyagemind-frontend@sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a",
+      "Labels": "com.docker.compose.depends_on=backend:service_healthy:false,com.docker.compose.image=sha256:c295c57cbffa3cc88531f9eade9ce459e2d38381a64d3e9e3c427ab1fc7ec54a,com.docker.compose.oneoff=False,com.docker.compose.service=frontend,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=f1f4a813c91106263919f52a78277b91bc9a7ac5e8ff8c2f10d0b98870e55b56,com.docker.compose.version=5.7.0,desktop.docker.io/ports/4173/tcp=127.0.0.1:4185,org.opencontainers.image.revision=43c71711281d2bfcd38fb93eb9ca77c3cbf37938,com.docker.compose.project.config_files=D:\\workshop\\dec\\voyage-mind\\compose.release.yml,D:\\workshop\\dec\\_voyagemind-v1.0-research-closure\\evidence\\runtime-validation\\compose.override.yml,com.docker.compose.project.working_dir=D:\\workshop\\dec\\voyage-mind,org.opencontainers.image.source=https://github.com/miku-wwl/voyage-mind,org.opencontainers.image.version=1.0.0,com.docker.compose.container-number=1,com.docker.compose.project=voyagemind-v100-release",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "voyagemind-v100-release-frontend-1",
+      "Names": "voyagemind-v100-release-frontend-1",
+      "Networks": "voyagemind-v100-release_default",
+      "Ports": "127.0.0.1:4185->4173/tcp",
+      "Project": "voyagemind-v100-release",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 4173,
+          "PublishedPort": 4185,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "About a minute ago",
+      "Service": "frontend",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up About a minute (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-07 05:49:11 +1300 NZDT",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "ee3ad05da272",
+      "Image": "postgres:18.7-bookworm",
+      "Labels": "desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=168755ce7661c5f25ec4f688cce1b98d4950549a034b7f72ffed1f07f8410776,com.docker.compose.container-number=1,com.docker.compose.image=sha256:e7213419f07ddec4185ba84d357ab644cf19c52e7ef95ac59ff37cb6c8e1c763,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\workshop\\dec\\voyage-mind\\compose.release.yml,D:\\workshop\\dec\\_voyagemind-v1.0-research-closure\\evidence\\runtime-validation\\compose.override.yml,com.docker.compose.project.working_dir=D:\\workshop\\dec\\voyage-mind,com.docker.compose.version=5.7.0,desktop.docker.io/mounts/0/Target=/run/secrets/voyagemind_postgres_password,com.docker.compose.depends_on=,com.docker.compose.project=voyagemind-v100-release,com.docker.compose.service=postgres,desktop.docker.io/mounts/0/Source=D:/workshop/dec/voyage-mind/secrets/voyagemind-v100-release/postgres_password.txt",
+      "LocalVolumes": "1",
+      "Mounts": "/run/desktop/m…,voyagemind-v10…",
+      "Name": "voyagemind-v100-release-postgres-1",
+      "Names": "voyagemind-v100-release-postgres-1",
+      "Networks": "voyagemind-v100-release_default",
+      "Ports": "5432/tcp",
+      "Project": "voyagemind-v100-release",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 5432,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "About a minute ago",
+      "Service": "postgres",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 7 seconds (healthy)"
+    }
+  ],
+  "source_git_sha_default": "43c71711281d2bfcd38fb93eb9ca77c3cbf37938",
+  "browser_e2e_status": "PASSED",
+  "browser_e2e_result": "evidence/runtime-validation/browser-e2e-result.json",
+  "browser_e2e_screenshots": "screenshots/registry-pull-v1.0.0/",
+  "browser_e2e_screenshot_count": 21,
+  "final_stack_status": "postgres, backend, frontend all healthy after local Chromium journey"
+}

@@ -1,0 +1,8 @@
+services:
+  backend:
+    environment:
+      VOYAGEMIND_CORS_ORIGINS: '["http://127.0.0.1:4185"]'
+
+secrets:
+  voyagemind_postgres_password:
+    file: D:/workshop/dec/voyage-mind/secrets/voyagemind-v100-release/postgres_password.txt

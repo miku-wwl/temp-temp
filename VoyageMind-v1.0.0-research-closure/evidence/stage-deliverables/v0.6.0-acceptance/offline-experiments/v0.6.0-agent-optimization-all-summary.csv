@@ -1,0 +1,5 @@
+﻿strategy,scenario_count,scored_scenario_count,not_tested_scenario_count,task_success_rate,hard_constraint_violation_rate,failure_recovery_rate,expected_failure_recovery_match_rate,total_tool_call_count,mean_tool_call_count,total_duplicate_tool_call_count,mean_duplicate_tool_call_count,total_agent_call_count,mean_agent_call_count,mean_latency_ms,mean_parallel_efficiency,total_model_call_count,total_fixture_decision_step_count,mean_synthetic_context_token_estimate,estimated_cost_usd,live_model_validation
+LANGGRAPH_FIXTURE_AGENT,102,78,24,0.9231,0.0,0.5,1.0,333,3.26,9,0.088,441,4.324,96.0,,0,441,,NOT_APPLICABLE_NO_MODEL_CALL,NOT_TESTED
+MULTI_AGENT_SEQUENTIAL_SPECIALISTS,102,78,24,0.9231,0.0,0.5,1.0,327,3.206,9,0.088,621,6.088,31.764,,0,,4709.961,NOT_APPLICABLE_NO_MODEL_CALL,NOT_TESTED
+MULTI_AGENT_SUPERVISOR_WORKERS,102,78,24,0.9231,0.0,0.5,1.0,327,3.206,9,0.088,1158,11.353,35.011,,0,,4779.353,NOT_APPLICABLE_NO_MODEL_CALL,NOT_TESTED
+MULTI_AGENT_PARALLEL_RESEARCH,102,78,24,0.9231,0.0,0.5,1.0,327,3.206,9,0.088,729,7.147,34.481,0.6026,0,,4729.5,NOT_APPLICABLE_NO_MODEL_CALL,NOT_TESTED
